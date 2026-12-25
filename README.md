@@ -1,0 +1,2 @@
+# altenburger-cards
+Skat
