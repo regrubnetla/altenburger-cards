@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Altenburger version: a three-card knock game (Thirty-one) for four to eight players, with dimes, snack bowls, table talk and a tutorial.">
+<meta name="theme-color" content="#1d4636">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Altenburger version</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column card table. Opponents on top, trick in the middle, your fanned hand at the bottom. */
+:root{
+ --felt:#1d4636;--felt-deep:#12301f;--felt-hi:#2c6249;
+ --paper:#f6efd9;--ink:#1d1a14;--brass:#e0b552;
+ --text:#eef1e8;--muted:#a4bdae;--bad:#ef9a90;--good:#9bdca6;
+ --display:'Fraunces',Georgia,'Times New Roman',serif;
+ --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --cw:min(110px,calc((min(100vw,760px) - 32px)/5.6));
+ color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--felt-deep);background:radial-gradient(140% 90% at 50% 25%,var(--felt-hi) 0,var(--felt) 40%,var(--felt-deep) 100%) var(--felt-deep);background-attachment:fixed;color:var(--text);font:400 19px/1.45 var(--body)}
+#fam{max-width:760px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:10px;padding-block:10px 18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font:700 29px/1 var(--display);margin:0;letter-spacing:.01em}
+h1 small{display:block;font:500 14px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+button{font:600 18px var(--body);color:var(--text);background:#0003;border:1px solid #ffffff30;border-radius:10px;padding:10px 16px;min-height:54px;cursor:pointer}
+button.pri{background:var(--brass);color:#2a1f05;border-color:var(--brass)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.card:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.fan{display:flex;overflow:hidden;min-height:calc(var(--cw)*.8)}
+.fan .mini{width:calc(var(--cw)*.5);margin-left:calc(var(--cw)*-.34);flex:none}
+.fan .mini:first-child{margin-left:0}
+.bub{font-size:16px;color:var(--muted);min-height:22px}
+.s1{grid-column:1;grid-row:1}.s2{grid-column:3;grid-row:1}.s0{grid-column:2;grid-row:2}
+.slot{width:var(--cw);aspect-ratio:100/155;border-radius:calc(var(--cw)*.07);border:1px dashed #ffffff24}
+.slot .card{margin:0}
+#actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:42px;align-items:center}
+.me{font-size:17px;color:var(--muted);text-align:center}
+.card{width:var(--cw);aspect-ratio:100/155;flex:none;border-radius:calc(var(--cw)*.075);box-shadow:0 2px 7px #0007;transition:transform .15s,filter .15s;background:var(--paper);user-select:none;-webkit-user-select:none}
+.card svg{display:block;width:100%;height:100%}
+.card.ok{cursor:pointer}
+.card.ok:hover{transform:translateY(-12px)}
+.card.no{filter:brightness(.6)}
+.card.sel{transform:translateY(-20px);outline:3px solid var(--brass)}
+.card.hint{outline:3px solid var(--brass);outline-offset:-1px;transform:translateY(-10px)}
+.card.new{outline:2px dashed var(--brass);outline-offset:-2px}
+.back{background:repeating-linear-gradient(45deg,transparent 0 5px,#e8c46a40 5px 6px),repeating-linear-gradient(-45deg,transparent 0 5px,#e8c46a40 5px 6px),#6f1d2b;border:2px solid var(--paper);box-shadow:inset 0 0 0 2px #6f1d2b,inset 0 0 0 3px var(--brass),0 2px 7px #0007}
+[hidden]{display:none!important}
+.ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:50;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.sheet{position:relative;background:#fbf6e6;color:var(--ink);width:min(580px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:14px;box-shadow:0 10px 40px #000a}
+.tbody{padding:22px 20px 14px;overflow:auto;flex:1;min-height:0;line-height:1.5;font-size:20px}
+.tbody h2{font:700 30px/1.15 var(--display);margin:0 36px 10px 0;text-wrap:balance}
+.tbody p{margin:0 0 10px}
+.tbody ul{margin:0 0 10px;padding-left:20px}
+.tbody li{margin-bottom:4px}
+.tbody small,.note{color:#5d5436}
+.tnav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-top:1px solid #0002}
+.sheet button{color:var(--ink);background:#0000000c;border-color:#0000002e}
+.sheet button.pri{background:#2c6249;color:#fff;border-color:#2c6249}
+.sheet .x{position:absolute;top:8px;right:8px;min-height:46px;width:46px;padding:0;font-size:20px}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#0003}
+.dots i.on{background:#2c6249}
+.trow{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0;align-items:flex-end}
+.trow .card{width:var(--tw,52px);box-shadow:0 1px 4px #0005}
+.trow.over{flex-wrap:nowrap}
+.trow.over .card{margin-left:calc(var(--tw,52px)*-.28)}
+.trow.over .card:first-child{margin-left:0}
+.fig{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#5d5436;text-align:center}
+table.pt{border-collapse:collapse;font-size:19px;margin:6px 0 10px;width:100%}
+table.pt td,table.pt th{padding:5px 8px;border-bottom:1px solid #0001;text-align:left;font-variant-numeric:tabular-nums}
+table.pt td:last-child,table.pt th:last-child{text-align:right}
+.pos{color:#1f6b36;font-weight:600}.neg{color:#a3261f;font-weight:600}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;background:#2c624922;font-size:15px;font-weight:600}
+
+#radioBar{max-width:760px;margin:6px auto 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#radioBar .rb{background:#0004;border:1px solid #f28a1e66;border-radius:10px;padding:10px 14px;font-size:17px;line-height:1.4}
+#radioStat{color:var(--muted);font-size:16px}
+#radioLink{color:var(--brass);font-weight:600}
+#fam{--cw:64px}
+#fam .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#fam select{font:600 18px var(--body);color:var(--text);background:#0003;border:1px solid #ffffff30;border-radius:8px;padding:8px;min-height:54px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fp{background:#0003;border-radius:12px;padding:8px;min-width:0;display:flex;flex-direction:column;gap:5px}
+.fp.act{box-shadow:0 0 0 2px var(--brass)}
+.fp.out{opacity:.4}
+.fp .nm{font:700 20px var(--display);display:flex;justify-content:space-between;gap:4px}
+.fp .nm span{font:500 15px var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.fp .fan{min-height:calc(var(--cw)*.8)}
+.fp .bub{min-height:44px}
+.fp .bub.k{color:var(--brass);font-weight:600}
+.piles{display:flex;justify-content:center;align-items:flex-start;gap:20px;padding:6px 0}
+.pile{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;color:var(--muted);text-align:center;background:none;border:0;padding:0;min-height:0;color:var(--muted);font-weight:500}
+.pile:disabled{opacity:1}
+.pile>.card{width:min(96px,calc((min(100vw,760px) - 32px)/4.3))}
+.pile.go .card{cursor:pointer;outline:2px solid var(--brass);outline-offset:2px}
+.pot{align-self:center;text-align:center;font-size:16px;color:var(--muted)}
+.pot b{display:block;font:700 28px var(--display);color:var(--brass)}
+.slot.empty{width:min(120px,calc((min(100vw,760px) - 32px)/3.5))}
+#fhand,#fnew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding-top:10px}
+#fhand{min-height:calc(min(150px,calc((min(100vw,760px) - 56px)/4))*1.55 + 18px)}
+.rl{flex-basis:100%;text-align:center;font-size:17px;color:var(--muted)}
+.dfan{display:flex}
+.dfan .card{width:min(96px,calc((min(100vw,760px) - 32px)/4.3))}
+.dfan.wide .card+.card{margin-left:calc(min(96px,calc((min(100vw,760px) - 32px)/4.3))*-.74)}
+.dfan .card.tk{outline:3px solid var(--brass);outline-offset:-2px}
+.stepper{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.stepper b{font:700 24px var(--display);min-width:24px;text-align:center}
+.piles{flex-wrap:wrap}
+.dfan .card+.card{margin-left:calc(min(96px,calc((min(100vw,760px) - 32px)/4.3))*-.58)}
+#fhand .card,#fnew .card{width:min(150px,calc((min(100vw,760px) - 32px - 24px)/4))}
+.rr{display:flex;align-items:center;gap:10px;margin:8px 0;min-width:0}
+.rr .nmv{flex:1;min-width:0}
+.rr .nmv b{display:block}
+.rr .nmv small{color:#5d5436;font-size:16px}
+.rr .v{font:700 28px var(--display);font-variant-numeric:tabular-nums}
+.rc{display:flex}
+.rc .card{width:52px;margin-left:-20px;box-shadow:0 1px 4px #0005}
+.rc .card:first-child{margin-left:0}
+.coins{display:flex;min-height:56px;align-items:flex-end}
+.mycoins{display:flex;justify-content:center}
+.pot svg{display:block;margin:0 auto 2px;height:60px;width:auto}
+.dimes{height:56px;width:auto}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.sheet .pk{min-height:50px;padding:8px 14px;font-size:19px}
+.sheet .pk[aria-pressed="true"]{background:#2c6249;color:#fff;border-color:#2c6249}
+.sheet .pk:disabled{opacity:.45}
+.sheet .pk[aria-pressed="true"]:disabled{opacity:.9}
+.winl{font-size:22px}
+.rr.won .v{color:#1f6b36}
+.tag.w{background:#2c6249;color:#fff}
+.rr.lose .v{color:#a3261f}
+.radio{flex:none;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 8px;font-size:12px;line-height:1.1;min-height:54px}
+.radio span{font-size:12px}
+.radio[aria-pressed="true"]{background:#0004;border-color:#f28a1e;color:var(--text)}
+.radio[aria-pressed="true"] .led{fill:#ff7a1a;filter:drop-shadow(0 0 3px #ff7a1a)}
+.radio[aria-pressed="true"] #needle{transform:translateX(7px);transition:transform .8s}
+.snd .x{display:none}
+.snd.muted .w1,.snd.muted .w2{display:none}
+.snd.muted .x{display:inline}
+.snd[aria-pressed="false"]{background:#0003;color:var(--text)}
+#radioBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 84px);right:max(16px,env(safe-area-inset-right,0px));width:min(340px,calc(100vw - 32px));z-index:40}
+#radioBar .rb{background:#12301ff0;border:1px solid #f28a1e99;border-radius:10px;padding:10px 14px;font-size:17px;line-height:1.4;box-shadow:0 6px 24px #0008}
+#radioStat{color:var(--muted);font-size:16px}
+#radioLink{color:var(--brass);font-weight:600}
+#fMsg{min-height:64px;padding:12px 14px;background:#0004;border-radius:10px;font-size:20px;line-height:1.35}
+#fMsg b{color:var(--brass);font-weight:600}
+#chat{background:#0004;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+#chat h2{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin:0}
+#chatLog{display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto;min-height:0;flex:1}
+.cm{font-size:16px;line-height:1.3;background:#ffffff14;border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}
+.cm b{color:var(--brass);font-weight:600;margin-right:4px}
+.cm i{font-style:italic}
+.cf{font-size:11px;opacity:.7}.cf a{color:inherit}
+#fActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:54px;align-items:center;font-size:19px}
+#fSnacks{display:flex;flex-direction:column;align-items:center;gap:2px}
+.bowls{display:flex;justify-content:center;gap:8px}
+.bowl{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:2px;min-height:0;font-size:15px;font-weight:500;color:var(--muted)}
+.bowl svg{width:84px;height:58px;display:block}
+.bowl:not(:disabled):hover svg{transform:translateY(-2px)}
+.bowl:disabled{opacity:.7}
+.sn{font-size:15px;color:var(--muted);text-align:center;min-height:20px}
+@media (prefers-reduced-motion:no-preference){
+@keyframes cardIn{from{opacity:0;transform:translateY(-34px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes bump{40%{transform:translateY(-7px) scale(1.14)}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #e0b55255}}
+@keyframes sheetIn{from{opacity:0;transform:translateY(26px) scale(.98)}}
+@keyframes winpop{50%{transform:scale(1.05)}}
+.anim{animation:cardIn .38s cubic-bezier(.2,.8,.2,1) backwards}
+.dimes.bump{animation:bump .55s ease-out;transform-origin:50% 100%}
+.fp.act,.opp.act{animation:pulse 1.5s ease-in-out infinite}
+.sheet{animation:sheetIn .28s ease-out}
+.rr.won{animation:winpop .6s .35s ease-out backwards}
+}
+/* Tablet: everything fits one screen, no page scrolling. Sizes follow the screen height. */
+@media (min-width:700px) and (min-height:560px){
+ :root{--ch:clamp(70px,14vh,170px);--cw2:calc(var(--ch)*.645)}
+ html,body{height:100%;overflow:hidden}
+ #fam{max-width:1120px;height:100%;min-height:0;padding-block:6px;gap:4px 10px;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) 190px;grid-template-rows:auto auto auto auto auto auto auto;grid-template-areas:"head top top" "msg chat chat" "opps opps opps" "piles piles piles" "me act coins" "new new snacks" "hand hand snacks"}
+ #fam>header{grid-area:head;flex-wrap:nowrap}
+ #fam h1{font-size:23px}
+ #fam .btns{flex-wrap:nowrap;gap:6px}
+ #fam .btns button{padding:4px 8px}
+ #fam h1 small{font-size:12px;margin-top:3px}
+ #fam .top{grid-area:top;justify-content:flex-end;flex-wrap:nowrap}
+ #fam button{min-height:44px;padding:6px 12px;font-size:16px}
+ #fam .radio{min-height:46px;padding:2px 6px}
+ #fam .radio svg{height:30px;width:auto}
+ #fam select{min-height:44px;font-size:16px}
+ #chat{grid-area:chat;height:clamp(58px,7.2vh,96px);contain:size;padding:4px 10px;flex-direction:row;align-items:center;gap:10px}
+ #chat h2{writing-mode:horizontal-tb;flex:none}
+ #chat .cf{display:none}
+ #chatLog{max-height:none;height:100%;flex:1}
+ .cm{font-size:14px;padding:2px 9px}
+ #fMsg{grid-area:msg;min-height:0;padding:6px 12px;font-size:18px;line-height:1.3}
+ .fgrid{grid-area:opps;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px}
+ .fp{padding:4px 7px;gap:1px}
+ .fp .nm{font-size:17px}
+ .fp .nm span{font-size:13px}
+ .fp .coins{min-height:0}
+ .fp .dimes{height:26px;width:auto}
+ .fp .fan{min-height:calc(var(--ch)*.3)}
+ .fan .mini{width:calc(var(--ch)*.2);margin-left:calc(var(--ch)*-.11)}
+ .fp .bub{min-height:0;font-size:13px;line-height:1.2;max-height:2.4em;overflow:hidden}
+ .piles{grid-area:piles;padding:2px 0 0;gap:12px;flex-wrap:nowrap;justify-content:center;align-items:center}
+ .pile{font-size:14px}
+ .piles{gap:24px}
+ .pile>.card{width:calc(var(--cw2)*var(--pm,.9))}
+ .dfan .card{width:calc(var(--cw2)*var(--pm,.9))}
+ .dfan .card+.card{margin-left:calc(var(--cw2)*var(--pm,.9)*-.58)}
+ .slot.empty{width:calc(var(--cw2)*var(--pm,.9));height:calc(var(--cw2)*var(--pm,.9)*1.55)}
+ .pot{font-size:13px}
+ .pot b{font-size:22px}
+ .pot svg{height:40px}
+ #fSnacks{grid-area:snacks;justify-content:center;container-type:size;min-width:0;min-height:0;contain:size;align-self:stretch;overflow:hidden}
+ .bowls{flex-direction:column;align-items:center;justify-content:center;gap:2px;max-width:100%}
+ .bowl svg{height:max(22px,calc((100cqh - 46px)/3 - 24px));width:auto;max-width:100%}
+ .bowl{font-size:13px}
+ .sn{font-size:12px;min-height:0;line-height:1.15}
+ #fActions{grid-area:act;min-height:0;font-size:16px;text-align:center;align-self:center}
+ #fCoins{grid-area:coins;justify-self:end}
+ #fCoins .dimes{height:34px;width:auto}
+ #fMe{grid-area:me;justify-self:start;align-self:center;font-size:16px;text-align:left}
+ #fnew{grid-area:new;min-height:calc(var(--cw2)*var(--hm)*1.55 + 20px);padding-top:0;align-content:flex-end}
+ #fhand{grid-area:hand;min-height:calc(var(--cw2)*var(--hm)*1.55 + 20px);padding-top:0;align-content:flex-end}
+ #fhand,#fnew{gap:8px}
+ #fhand .card,#fnew .card{width:calc(var(--cw2)*var(--hm))}
+ #fam{--hm:1}
+ .rl{font-size:13px;line-height:1.1}
+ .sheet{width:min(880px,100%)}
+ .tbody{padding:14px 20px 8px;font-size:18px}
+ .tbody h2{font-size:26px;margin-bottom:4px}
+ .tbody p{margin-bottom:6px}
+ .winl{font-size:19px}
+ .rows{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+ .rr{margin:4px 0;gap:8px}
+ .rc .card{width:42px;margin-left:-16px}
+ .rr .v{font-size:24px}
+ .rr .nmv small{font-size:14px}
+}
+@media (min-width:1150px) and (min-height:560px) and (min-aspect-ratio:11/10){
+ #fam{max-width:1280px;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) 190px 230px;grid-template-areas:"head top top chat" "msg msg msg chat" "opps opps opps chat" "piles piles piles chat" "me act coins chat" "new new snacks chat" "hand hand snacks chat"}
+ #chat{height:auto;contain:size;flex-direction:column;align-items:stretch;padding:8px 10px}
+ #chat .cf{display:block}
+ #chatLog{height:auto;overflow-y:auto}
+ .cm{font-size:16px;padding:5px 9px}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+@media (max-width:699px),(max-height:559px){
+ #fam{gap:8px}
+ #fam h1{font-size:22px}
+ #fam h1 small{font-size:11px}
+ .btns button{padding:6px 10px;font-size:15px}
+ #fam .top{gap:6px;flex-wrap:wrap}
+ #fam .top button,#fam .top select{padding:8px 12px;font-size:16px;min-height:0}
+ #fMsg{min-height:0;padding:8px 12px;font-size:18px}
+ #chat{padding:6px 10px}
+ #chatLog{max-height:84px}
+ .cm{font-size:15px;padding:4px 9px}
+ .fgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .fp .nm{display:block;font-size:17px;line-height:1.15}
+ .fp .nm span{display:block;font-size:13px;margin-top:2px}
+ .fp{padding:8px}
+}
+</style>
+</head>
+<body>
+<noscript><p style="font:20px system-ui;padding:24px;color:#fff;background:#1d4636">This game needs JavaScript. Open this file in Chrome, Safari or Edge, not in a file preview.</p></noscript>
+<script>window.addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#b3261e;color:#fff;font:16px system-ui;padding:10px 14px';d.textContent='Something went wrong: '+(e.message||'error')+' (line '+(e.lineno||'?')+'). Please tell Claude this message.';document.body.appendChild(d);});</script>
+
+<div id="radioBar" hidden><div class="rb"><b>WDOH Fun 107.1</b> · Delphos, Ohio<div id="radioStat"></div><a id="radioLink" href="https://listen.surfernetwork.com/player/wdoh-sif0g4" target="_blank" rel="noopener">Open the live player</a></div></div>
+<div id="fam">
+ <header><h1>Altenburger version<small>52-card deck · play for dimes</small></h1><div class="btns"><button id="bSnd" class="radio snd" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 40 30" width="40" height="30" aria-hidden="true"><path d="M6 11 H13 L22 4 V26 L13 19 H6Z" fill="#d7dce1" stroke="#6b7178" stroke-width="1.5" stroke-linejoin="round"/><path class="w1" d="M27 10 Q31 15 27 20" fill="none" stroke="#f28a1e" stroke-width="2.4" stroke-linecap="round"/><path class="w2" d="M31 6 Q38 15 31 24" fill="none" stroke="#f28a1e" stroke-width="2.4" stroke-linecap="round"/><path class="x" d="M27 10 L37 20 M37 10 L27 20" stroke="#ef9a90" stroke-width="2.4" stroke-linecap="round"/></svg><span>Sound on</span></button><button id="bRadio" class="radio" aria-pressed="false" aria-label="WDOH radio, off"><svg viewBox="0 0 96 80" width="58" height="48" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f3f5"/><stop offset=".55" stop-color="#c3c8cd"/><stop offset="1" stop-color="#9aa1a8"/></linearGradient></defs>
+<path d="M66 24 L88 4" stroke="#aab0b6" stroke-width="3" stroke-linecap="round"/><circle cx="89" cy="3.5" r="3" fill="#d9dde0" stroke="#7b838a" stroke-width="1"/>
+<path d="M20 26 C20 4 62 4 62 26" fill="none" stroke="#f28a1e" stroke-width="5" stroke-linecap="round"/>
+<rect x="6" y="24" width="84" height="52" rx="8" fill="url(#rg)" stroke="#5d646b" stroke-width="1.5"/>
+<rect x="12" y="30" width="36" height="40" rx="4" fill="#7e868d" stroke="#5d646b"/>
+<g stroke="#3f454b" stroke-width="1.6" stroke-linecap="round"><path d="M17 37 H43 M17 43 H43 M17 49 H43 M17 55 H43 M17 61 H43"/></g>
+<rect x="54" y="30" width="30" height="13" rx="2" fill="#f4edd0" stroke="#5d646b"/>
+<g stroke="#6b6248" stroke-width=".8"><path d="M58 40 V34 M62 40 V36 M66 40 V34 M70 40 V36 M74 40 V34 M78 40 V36"/></g>
+<path id="needle" d="M67 31 V42" stroke="#d6322b" stroke-width="1.6"/>
+<circle cx="62" cy="57" r="6" fill="#3d4349" stroke="#1d2125"/><circle cx="78" cy="57" r="6" fill="#3d4349" stroke="#1d2125"/>
+<path d="M62 52 V57 M78 52 V57" stroke="#d9dde0" stroke-width="1.4"/>
+<circle class="led" cx="84" cy="66" r="2.4" fill="#5a2a1a"/></svg><span>Radio off</span></button><button id="fTut">Help</button></div></header>
+ <div class="top"><label>Players <select id="fN"><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label><div class="btns"><button id="fPick">Choose players</button><button id="fNew">New game</button></div></div>
+ <div id="fMsg" aria-live="polite"></div>
+ <aside id="chat" aria-label="Table talk"><h2>Table talk</h2><div id="chatLog" aria-live="polite"></div><div class="cf">Headlines from the <a href="https://www.delphosherald.com" target="_blank" rel="noopener">Delphos Herald</a>, the paper nearest Ottoville. Scores from area papers, Dec. 2026</div></aside>
+ <div class="fgrid" id="fOpps"></div>
+ <div class="piles" id="fPiles"></div>
+ <div id="fSnacks"></div>
+ <div id="fActions"></div>
+ <div id="fCoins" class="mycoins"></div>
+ <div class="me" id="fMe"></div>
+ <div id="fnew"></div>
+ <div id="fhand"></div>
+</div>
+<div class="ov" id="ovStart">
+ <div class="sheet" role="dialog" aria-modal="true" aria-label="Start a game">
+  <div class="tbody"><h2>Altenburger version</h2><p>How many players at the table, counting you? Tiner is always seated.</p><div class="picks" id="stN"></div><p id="stNote"></p><p id="jsHint" style="color:#b3261e;font-weight:600">If the buttons do nothing, this file is open in a preview that blocks the game. Open it in Safari, Chrome or Edge, or use the web link instead.</p></div>
+  <div class="tnav"><button id="stHow">How to play</button><button id="stPick">Choose players</button><button id="stGo" class="pri">Start game</button></div>
+ </div>
+</div>
+<div class="ov" id="ovPick" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-label="Choose players">
+  <div class="tbody"><h2>Choose players</h2><p id="pkCount"></p><div class="picks" id="pkGrid"></div></div>
+  <div class="tnav"><button id="pkRandom">Random</button><button id="pkDone" class="pri">Done</button></div>
+ </div>
+</div>
+<div class="ov" id="ovF" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-label="Round result">
+  <div class="tbody" id="fResBody"></div>
+  <div class="tnav"><button id="fTut2">Help</button><button id="fNext" class="pri">Next round</button></div>
+ </div>
+</div>
+<div class="ov" id="ovTut" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-label="Tutorial">
+  <button class="x" data-t="close" aria-label="Close tutorial">✕</button>
+  <div class="tbody" id="tutBody"></div>
+  <div class="tnav" id="tutNav"></div>
+ </div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const MODE='fam';
+function fig(r,col){
+ const hat=r===4
+  ?`<path d="M40,38 Q41,24 54,26 Q62,28 61,37 Q50,32 40,38Z" fill="${col}" stroke="#222" stroke-width=".8"/><path d="M57,27 Q68,14 72,24" stroke="#c0392b" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+  :r===5
+  ?`<ellipse cx="50" cy="36" rx="17" ry="4.2" fill="${col}" stroke="#222" stroke-width=".8"/><path d="M40,36 Q41,22 50,22 Q59,22 60,36Z" fill="${col}" stroke="#222" stroke-width=".8"/>`
+  :`<path d="M38,38 L38,24 L44,31 L50,21 L56,31 L62,24 L62,38Z" fill="#e0b13a" stroke="#8a6a12" stroke-width="1"/>`;
+ const beard=r===6?`<path d="M42,46 Q50,60 58,46Z" fill="#e9e4d4" stroke="#777" stroke-width=".6"/>`:'';
+ const collar=r===6?`<path d="M34,70 Q50,56 66,70 L68,77 L32,77Z" fill="#f3efe2" stroke="#999" stroke-width=".6"/>`:'';
+ return `<path d="M29,77 Q31,52 50,50 Q69,52 71,77Z" fill="${col}" stroke="#222" stroke-width=".9"/>${collar}<circle cx="50" cy="43" r="8.5" fill="#f1d2b0" stroke="#5a4630" stroke-width=".9"/><circle cx="47" cy="42" r=".9" fill="#222"/><circle cx="53" cy="42" r=".9" fill="#222"/>${beard}${hat}`;
+}
+
+const backHTML=cls=>`<div class="card back ${cls||''}"></div>`;
+const NAME_POOL=['Tiner','Betty','Bill','Sal','Duck','Bettie','Whitey','Velma','Irene','Wid','Sis','Basil','Hups','Dorothy','Tack','Andrew','Matilda','Andy','Mike','Doug','Steve','Dolly','Bruce','Sylvia','Don Alt','Mark','Lisa','Terrie'];
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* k opponent names, Tiner always included, order random */
+function pickNames(k,must){must=(must||['Tiner']).slice(0,k);return shuf([...must,...shuf(NAME_POOL.filter(n=>!must.includes(n))).slice(0,k-must.length)]);}
+
+const PICK={fam:[]};
+
+let tp=0,TL=[];
+function tutRender(){
+ const s=TL[tp];
+ $('tutBody').innerHTML=`<h2>${s.t}</h2>${s.h()}`;
+ $('tutBody').scrollTop=0;
+ $('tutNav').innerHTML=`<button data-t="prev"${tp?'':' disabled'}>Back</button><div class="dots" aria-label="Page ${tp+1} of ${TL.length}">${TL.map((_,i)=>`<i class="${i===tp?'on':''}"></i>`).join('')}</div>${tp<TL.length-1?'<button class="pri" data-t="next">Next</button>':'<button class="pri" data-t="close">Start playing</button>'}`;
+}
+function tutOpen(l){if(l)TL=l;tp=0;tutRender();$('ovTut').hidden=false;$('ovTut').querySelector('.x').focus();}
+function tutClose(){$('ovTut').hidden=true;try{localStorage.setItem('altFamTut','1');}catch(e){}}
+$('ovTut').addEventListener('click',e=>{
+ if(e.target===$('ovTut'))return tutClose();
+ const b=e.target.closest('[data-t]');if(!b)return;
+ if(b.dataset.t==='next'&&tp<TL.length-1){tp++;tutRender();}
+ else if(b.dataset.t==='prev'&&tp>0){tp--;tutRender();}
+ else if(b.dataset.t==='close')tutClose();
+});
+document.addEventListener('keydown',e=>{
+ if($('ovTut').hidden)return;
+ if(e.key==='Escape')tutClose();
+ else if(e.key==='ArrowRight'&&tp<TL.length-1){tp++;tutRender();}
+ else if(e.key==='ArrowLeft'&&tp>0){tp--;tutRender();}
+});
+
+
+/* Family game: Thirty-one with dimes. 3-card hand, best single suit, ace 11, faces and ten 10. */
+/* 52-card deck. id = suit*13 + rank, rank 0..12 = 2..Ace */
+const S52=[{en:'Hearts',col:'#b3262b'},{en:'Diamonds',col:'#b3262b'},{en:'Clubs',col:'#1d1a14'},{en:'Spades',col:'#1d1a14'}];
+const L52=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const N52=['2','3','4','5','6','7','8','9','10','Jack','Queen','King','Ace'];
+const V52=[2,3,4,5,6,7,8,9,10,10,10,10,11];
+const s52=c=>c/13|0,r52=c=>c%13;
+const P52=[
+ '<path d="M0,13 C-16,1 -11,-12 0,-5 C11,-12 16,1 0,13Z"/>',
+ '<path d="M0,-14 L11,0 L0,14 L-11,0Z"/>',
+ '<circle cx="0" cy="-7" r="6.2"/><circle cx="-7.6" cy="4" r="6.2"/><circle cx="7.6" cy="4" r="6.2"/><path d="M0,0 C0,7 -1.5,11 -5.5,14.5 L5.5,14.5 C1.5,11 0,7 0,0Z"/>',
+ '<path d="M0,-14 C-17,0 -12,10 -3,5 C-3,10 -5,12 -8,14 L8,14 C5,12 3,10 3,5 C12,10 17,0 0,-14Z"/>'];
+const sym52=(s,x,y,k,rot)=>`<g fill="${S52[s].col}" transform="translate(${x} ${y}) rotate(${rot||0}) scale(${k})">${P52[s]}</g>`;
+const LX=32,CX=50,RX=68,T=36,B=119,M=77.5;
+const PIP52=[
+ [[CX,T],[CX,B]],[[CX,T],[CX,M],[CX,B]],[[LX,T],[RX,T],[LX,B],[RX,B]],
+ [[LX,T],[RX,T],[LX,B],[RX,B],[CX,M]],
+ [[LX,T],[RX,T],[LX,M],[RX,M],[LX,B],[RX,B]],
+ [[LX,T],[RX,T],[LX,M],[RX,M],[LX,B],[RX,B],[CX,56]],
+ [[LX,T],[RX,T],[LX,M],[RX,M],[LX,B],[RX,B],[CX,56],[CX,99]],
+ [[LX,T],[RX,T],[LX,59],[RX,59],[LX,96],[RX,96],[LX,B],[RX,B],[CX,M]],
+ [[LX,T],[RX,T],[LX,59],[RX,59],[LX,96],[RX,96],[LX,B],[RX,B],[CX,48],[CX,107]]];
+const C52={};
+function card52(c){
+ if(C52[c])return C52[c];
+ const s=s52(c),r=r52(c),lab=L52[r];
+ const idx=`<text x="11.5" y="22" text-anchor="middle" font-size="${lab==='10'?16:(lab==='A'?24:20)}" font-weight="700" font-family="Fraunces,Georgia,serif" fill="${S52[s].col}">${lab}</text>${sym52(s,11.5,38,.46)}`;
+ let mid;
+ if(r===12)mid=`<rect x="22" y="19" width="56" height="117" rx="6" fill="#efe4c2" stroke="${S52[s].col}" stroke-width="1.8"/><rect x="26" y="23" width="48" height="109" rx="4" fill="none" stroke="${S52[s].col}" stroke-width=".8" opacity=".6"/><circle cx="50" cy="73" r="21" fill="#f8f4e6" stroke="${S52[s].col}" stroke-width="1.8"/>${sym52(s,50,73,1.45)}<text x="50" y="124" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="2.5" font-family="Inter,Arial,sans-serif" fill="${S52[s].col}">ACE</text>`;
+ else if(r>=9){
+  const top=fig(r-5,S52[s].col)+sym52(s,73,61,.5);
+  mid=`<rect x="23" y="19" width="54" height="117" rx="3" fill="#efe4c2" stroke="#b9a875" stroke-width=".8"/>${top}<g transform="rotate(180 50 77.5)">${top}</g><line x1="17" y1="77.5" x2="83" y2="77.5" stroke="#b9a875" stroke-width=".8"/>`;
+ }else mid=PIP52[r].map(([x,y])=>sym52(s,x,y,s===2?.72:.78,y>M?180:0)).join('');
+ return C52[c]=`<svg viewBox="0 0 100 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${N52[r]} of ${S52[s].en}"><rect x="1" y="1" width="98" height="153" rx="7" fill="#f8f4e6" stroke="#8d7f58" stroke-width="1.5"/>${mid}${idx}<g transform="rotate(180 50 77.5)">${idx}</g></svg>`;
+}
+const row52=(cs,tw)=>`<div class="trow" style="--tw:${tw||52}px">${cs.map(c=>`<div class="card">${card52(c)}</div>`).join('')}</div>`;
+/* Physical dimes: side-view stacks of up to 5 coins. */
+const DPREV={};
+function dimeSVG(n,label){
+ const bump=DPREV[label]!==undefined&&DPREV[label]!==n?' bump':'';DPREV[label]=n;
+ const per=5,st=Math.max(1,Math.ceil(n/per)),W=st*30+2,H=44;let g='';
+ for(let s=0;s<st;s++){
+  const cnt=Math.min(per,n-s*per),cx=15+s*30;
+  for(let k=0;k<cnt;k++){
+   const y=H-9-k*4.5;
+   g+=`<ellipse cx="${cx}" cy="${y+3}" rx="12" ry="5" fill="#7b838c"/><ellipse cx="${cx}" cy="${y}" rx="12" ry="5" fill="#d7dce1" stroke="#6b7178" stroke-width=".7"/>`;
+   if(k===cnt-1)g+=`<ellipse cx="${cx}" cy="${y}" rx="8" ry="3" fill="none" stroke="#a5acb3" stroke-width=".6"/><text x="${cx}" y="${y+2}" text-anchor="middle" font-size="5.5" font-weight="700" font-family="Inter,sans-serif" fill="#5a6168">10</text>`;
+  }
+ }
+ return `<svg class="dimes${bump}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${label||n+' dimes'}">${n>0?g:'<ellipse cx="15" cy="35" rx="12" ry="5" fill="none" stroke="#ffffff40" stroke-dasharray="3 3"/>'}</svg>`;
+}
+const cshort=c=>N52[r52(c)]+' of '+S52[s52(c)].en;
+function fvalue(h){
+ if(h.length===3&&r52(h[0])===r52(h[1])&&r52(h[1])===r52(h[2]))return{v:30.5,suit:-1,trips:true};
+ let best=-1,bs=0;
+ for(let s=0;s<4;s++){let t=0;for(const c of h)if(s52(c)===s)t+=V52[r52(c)];if(t>best){best=t;bs=s;}}
+ return{v:best,suit:bs,trips:false,scat:best===31};
+}
+function pickDiscard(h,forbid){
+ let bi=-1,bs=-1e9;
+ h.forEach((c,i)=>{
+  if(c===forbid)return;
+  const r=h.filter((_,j)=>j!==i),s=fvalue(r).v*100-V52[r52(c)];
+  if(s>bs){bs=s;bi=i;}
+ });
+ return bi;
+}
+/* Snack bowls: pieces leave as the game goes on, and you can take some too. */
+const SNK=[
+ {k:'nuts',name:'Nuts',one:'a nut',base:'<ellipse cx="42" cy="48" rx="34" ry="9" fill="#5a3a1c"/><path d="M8 38 Q10 56 42 56 Q74 56 76 38Z" fill="#7a4d24"/><ellipse cx="42" cy="38" rx="34" ry="8" fill="#4a2f16"/>'},
+ {k:'pretzels',name:'Pretzels',one:'a pretzel',base:'<ellipse cx="42" cy="48" rx="34" ry="9" fill="#2c4a6a"/><path d="M8 38 Q10 56 42 56 Q74 56 76 38Z" fill="#3b6590"/><ellipse cx="42" cy="38" rx="34" ry="8" fill="#26405c"/>'},
+ {k:'candy',name:'Candy',one:'a piece of candy',base:'<ellipse cx="42" cy="48" rx="34" ry="9" fill="#6b2a3d"/><path d="M8 38 Q10 56 42 56 Q74 56 76 38Z" fill="#8e3a52"/><ellipse cx="42" cy="38" rx="34" ry="8" fill="#5a2132"/>'}];
+const SPOS=[[24,38],[33,38],[42,38],[51,38],[60,38],[28,33],[37,33],[46,33],[55,33],[33,28],[42,28],[51,28]];
+const SMAX=12,CND=['#e04a4a','#f2c230','#4aa8e0','#6bd06f','#f08ac0','#f29a3a'],NUT=['#b98a4e','#c99b5c','#a9763a','#d3a766'];
+function snackPiece(k,i){
+ const [x,y]=SPOS[i];
+ if(k==='nuts')return `<ellipse cx="${x}" cy="${y}" rx="6.4" ry="4.3" transform="rotate(${(i*47%60)-30} ${x} ${y})" fill="${NUT[i%4]}" stroke="#6b4720" stroke-width=".8"/><path d="M${x-3} ${y} Q${x} ${y-2} ${x+3} ${y}" stroke="#6b4720" stroke-width=".6" fill="none"/>`;
+ if(k==='pretzels')return `<g transform="translate(${x} ${y-1}) scale(.6) rotate(${(i*29%40)-20})"><path d="M-9,5 C-13,-9 -2,-10 0,-1 C2,-10 13,-9 9,5 C6,9 -6,9 -9,5Z" fill="none" stroke="#c7893a" stroke-width="3.4" stroke-linecap="round"/><circle cx="-3" cy="2" r=".9" fill="#f3ead2"/><circle cx="4" cy="3" r=".9" fill="#f3ead2"/></g>`;
+ return `<circle cx="${x}" cy="${y}" r="4.6" fill="${CND[i%6]}" stroke="#fff7" stroke-width=".8"/><circle cx="${x-1.5}" cy="${y-1.5}" r="1.2" fill="#fff9"/>`;
+}
+function snackHTML(){
+ const S=F.snacks;
+ const bowls=SNK.map(b=>{
+  const n=S[b.k];
+  let pcs='';for(let i=0;i<Math.min(n,SMAX);i++)pcs+=snackPiece(b.k,i);
+  return `<button class="bowl" data-snack="${b.k}" ${n?'':'disabled'} aria-label="${n?'Take '+b.one:b.name+' bowl is empty'}"><svg viewBox="0 0 84 58" aria-hidden="true">${b.base}${pcs}</svg>${b.name}</button>`;
+ }).join('');
+ return `<div class="bowls">${bowls}</div><div class="sn">${F.snackNote||'Tap a bowl to take one.'}${F.mine?` You have had ${F.mine}.`:''}</div>`;
+}
+function snackFrom(i,k){
+ if(F.snacks[k]<=0)return false;
+ F.snacks[k]--;const b=SNK.find(x=>x.k===k);
+ F.snackNote=i===0?`You took ${b.one}.`:`${F.players[i].name} took ${b.one}.`;
+ if(i===0)F.mine++;
+ return true;
+}
+function snackNibble(){
+ const open=SNK.filter(b=>F.snacks[b.k]>0);if(!open.length)return;
+ const b=open[Math.random()*open.length|0],who=actv().filter(p=>p.i!==0);
+ snackFrom(who.length?who[Math.random()*who.length|0].i:0,b.k);
+}
+function snackRefill(){
+ const empty=SNK.filter(b=>F.snacks[b.k]===0);if(!empty.length)return '';
+ const who=actv().filter(p=>p.i!==0),p=who.length?who[Math.random()*who.length|0]:F.players[0];
+ empty.forEach(b=>{F.snacks[b.k]=8;});
+ F.snackNote=`${p.name} brought out more ${empty.map(b=>b.name.toLowerCase()).join(' and ')}.`;
+ return F.snackNote;
+}
+
+let F=null;
+const fq=id=>document.getElementById(id);
+function fMsg(h){fq('fMsg').innerHTML=h;}
+const actv=()=>F.players.filter(p=>!p.out);
+function nextAct(i){let j=i;do{j=(j+1)%F.n;}while(F.players[j].out);return j;}
+
+function fNew(n){
+ clearTimeout(F&&F.timer);
+ const names=['You',...pickNames(n-1,['Tiner',...PICK.fam])];
+ F={snacks:{nuts:SMAX,pretzels:SMAX,candy:SMAX},mine:0,snackNote:'',n,players:names.map((nm,i)=>({i,name:nm,dimes:3,out:false,hand:[],say:''})),pot:0,dealer:Math.random()*n|0,round:0,over:false,timer:null};
+ fq('ovF').hidden=true;
+ for(const k in DPREV)delete DPREV[k];
+ fDeal();
+}
+function fDeal(){
+ clearTimeout(F.timer);
+ F.round++;F.dealer=nextAct(F.dealer);
+ let snk='';if(F.round>1){if(Math.random()<.75)snackNibble();snk=snackRefill();}
+ F.deck=shuf([...Array(52).keys()]);F.disc=[];
+ for(const p of F.players){p.hand=[];p.say='';}
+ for(let k=0;k<3;k++)for(const p of F.players)if(!p.out)p.hand.push(F.deck.pop());
+ F.disc.push(F.deck.pop());
+ F.knocker=-1;F.first=true;F.firstSeat=nextAct(F.dealer);F.turn=F.firstSeat;F.drew=null;F.took=null;F.newc=[];F.takeN=3;F.turns=0;F.phase='turn';
+ fq('ovF').hidden=true;
+ fMsg(`Round ${F.round}. <b>${F.players[F.dealer].name==='You'?'You deal':F.players[F.dealer].name+' deals'}</b>.${snk?' '+snk:''}`);
+ fRender();
+ F.timer=setTimeout(()=>{const s=F.players.find(p=>!p.out&&fvalue(p.hand).scat);if(s)fScat(s.i);else fStartTurn();},900);
+}
+function fStartTurn(){
+ const p=F.players[F.turn];F.phase='turn';F.drew=null;F.took=null;F.newc=[];F.takeN=3;p.say='';
+ if(p.i===0){
+  fMsg(F.knocker>=0?`<b>${F.players[F.knocker].name}</b> knocked. Last turn for you: take cards, then discard back to three.`:
+   (F.first&&F.firstSeat===0?'<b>You go first.</b> Knock with 16 or more, or take cards.':'Your turn. Take 1 from the deck, 1 or 3 from the discards, or knock.'));
+  return fRender();
+ }
+ let nib='';
+ if(Math.random()<.14){const open=SNK.filter(b=>F.snacks[b.k]>0);if(open.length){const b=open[Math.random()*open.length|0];snackFrom(p.i,b.k);sfx('snack');nib=` They took ${b.one}.`;}}
+ fMsg(`<b>${p.name}</b> is thinking…${nib}`);fRender();
+ F.timer=setTimeout(()=>fAI(p),1000);
+}
+function canKnock(p){
+ if(F.knocker>=0)return false;
+ return fvalue(p.hand).v>=16;
+}
+function fAI(p){
+ const cur=fvalue(p.hand);
+ if(canKnock(p)){
+  let thr=F.first&&p.i===F.firstSeat?(F.n>=6?20:21):Math.max(19,26-F.turns*.6)+Math.random()*2-1;
+  if(cur.v>=thr)return fKnock(p.i);
+ }
+ const top=F.disc[F.disc.length-1],cand=p.hand.concat(top),bi=pickDiscard(cand,top);
+ const valA=fvalue(cand.filter((_,k)=>k!==bi)).v;
+ let valB=-1;
+ if(F.disc.length>=3)valB=fvalue(F.disc.slice(-3)).v;
+ const src=(valB>=valA+1&&valB>cur.v+.9)?'disc3':valA>cur.v+.9?'disc':'deck';
+ const got=fDraw(p,src);
+ p.say=src==='disc3'?'Took 3 from the discards':src==='disc'?'Took '+cshort(got[0]):'Drew from deck';
+ fRender();
+ F.timer=setTimeout(()=>{
+  const gone=[];
+  if(src==='disc3'){const k=got;for(const c of p.hand.slice())if(!k.includes(c)){p.hand.splice(p.hand.indexOf(c),1);gone.push(c);}}
+  else{const i=pickDiscard(p.hand,src==='disc'?got[0]:-1);gone.push(p.hand.splice(i,1)[0]);}
+  for(const d of gone)F.disc.push(d);
+  p.say+=' · discarded '+(gone.length>1?gone.length+' cards':cshort(gone[0]));
+  fEndTurn();
+ },900);
+}
+function keep3(h){
+ let best=null,bs=-1e9;
+ for(let a=0;a<h.length;a++)for(let b=a+1;b<h.length;b++)for(let c=b+1;c<h.length;c++){
+  const t=[h[a],h[b],h[c]],s=fvalue(t).v*100-t.reduce((x,y)=>x+V52[r52(y)],0)*.01;
+  if(s>bs){bs=s;best=t;}
+ }
+ return best;
+}
+/* Out of cards: the top discard stays, all other discards are reshuffled into a new deck. */
+function fReshuffle(){if(F.disc.length<2)return;const t=F.disc.pop();F.deck=shuf(F.disc);F.disc=[t];}
+function fDraw(p,src,n){
+ let got;
+ if(src==='disc3'||src==='discN'){n=Math.max(1,Math.min(F.disc.length,n||3));got=F.disc.splice(-n);F.took=n===1?'disc':'discN';}
+ else if(src==='disc'){got=[F.disc.pop()];F.took='disc';}
+ else{if(!F.deck.length)fReshuffle();got=[F.deck.pop()];F.took='deck';if(!F.deck.length)fReshuffle();}
+ got.forEach(c=>p.hand.push(c));F.drew=got[0];F.newc=got.slice();return got;
+}
+function fKnock(i){
+ const p=F.players[i];p.say='Knocks!';F.knocker=i;
+ if(F.first&&i===F.firstSeat){
+  F.phase='wait';fMsg(`<b>${i===0?'You knock':p.name+' knocks'}</b> right away. Nobody gets to draw.`);fRender();
+  F.timer=setTimeout(fReveal,1500);return;
+ }
+ F.phase='wait';fMsg(`<b>${i===0?'You knock':p.name+' knocks'}</b>. Everyone else gets one more draw.`);fRender();
+ F.timer=setTimeout(fAdvance,1500);
+}
+function fScat(i){
+ const p=F.players[i];p.say='31! Skat!';F.phase='wait';
+ fMsg(`<b>${i===0?'You have':p.name+' has'} 31. Skat!</b> Everyone else pays a dime.`);fRender();
+ F.timer=setTimeout(fReveal,1800);
+}
+function fEndTurn(){
+ const p=F.players[F.turn];F.first=false;F.turns++;F.drew=null;
+ if(fvalue(p.hand).scat)return fScat(p.i);
+ fAdvance();
+}
+function fAdvance(){
+ const nx=nextAct(F.turn);
+ if(F.knocker>=0&&nx===F.knocker){F.phase='wait';fMsg('Everyone has had a turn. Showing hands…');fRender();return void(F.timer=setTimeout(fReveal,1200));}
+ F.turn=nx;fStartTurn();
+}
+
+function fReveal(){
+ F.phase='result';
+ const act=actv(),vals=act.map(p=>({p,...fvalue(p.hand)})),min=Math.min(...vals.map(x=>x.v)),prot=act.length>3;
+ const scat=vals.some(x=>x.scat);
+ const lose=new Set(vals.filter(x=>scat?(!x.scat&&!(prot&&x.trips)):(x.v===min&&!(prot&&x.trips))).map(x=>x.p.i)),res={};
+ const allOut=act.every(p=>lose.has(p.i)&&p.dimes===0);
+ for(const x of vals){
+  const p=x.p;
+  if(allOut)res[p.i]='';
+  else if(!lose.has(p.i))res[p.i]=x.scat?'scat':(x.trips&&prot&&(scat||x.v===min)?'safe':'');
+  else if(p.dimes>0){p.dimes--;F.pot++;res[p.i]='pays';}
+  else{p.out=true;res[p.i]='out';}
+ }
+ const left=actv();
+ F.over=left.length<=1;
+ let end='';
+ if(left.length<=1){const w=left[0];if(w){w.dimes+=F.pot;end=`<p><b>${w.name==='You'?'You win':w.name+' wins'}</b> the pot of ${F.pot} dimes.</p>`;F.pot=0;}}
+ else if(F.players[0].out&&F.players[0].dimes===0&&res[0]==='out')end=`<p><b>You are out.</b> You had no dimes left when you lost a round.</p>`;
+ const who=scat?`${vals.filter(x=>x.scat).map(x=>x.p.name).join(' and ')} had 31, a Skat. Everyone else pays a dime. `:F.knocker>=0?`${F.players[F.knocker].name==='You'?'You':F.players[F.knocker].name} knocked. `:'';
+ const top=Math.max(...vals.map(x=>x.v)),wins=vals.filter(x=>scat?x.scat:x.v===top),wn=wins.map(x=>x.p.i===0?'You':x.p.name),wl=wins[0].trips?'three of a kind':wins[0].scat?'31':wins[0].v+' in '+S52[wins[0].suit].en;
+ F.lastWinners=wins.map(x=>x.p.i);F.lastLost=Object.keys(res).filter(k=>res[k]==='pays'||res[k]==='out').map(Number);
+ const winLine=`<p class="winl"><b>${wn.length>1?wn.join(' and ')+' tie for the win':wn[0]+(wn[0]==='You'?' win':' wins')+' the round'}</b> with ${wl}.</p>`;
+ const rows=vals.sort((a,b)=>b.v-a.v).map(x=>{
+  const r=res[x.p.i],tag=r==='pays'?'pays a dime':r==='out'?'out of dimes, eliminated':r==='safe'?'three of a kind, safe':r==='scat'?'Skat, safe':'';
+  const sv=x.trips?'Three of a kind':S52[x.suit].en;
+  return `<div class="rr${r==='pays'||r==='out'?' lose':''}${wins.some(w=>w.p===x.p)?' won':''}"><div class="rc">${x.p.hand.map(c=>`<div class="card">${card52(c)}</div>`).join('')}</div><div class="nmv"><b>${x.p.name}${wins.some(w=>w.p===x.p)?' <span class="tag w">winner</span>':''}${F.knocker===x.p.i?' <span class="tag">knocked</span>':''}</b><small>${sv}${tag?' · '+tag:''}</small></div><div class="v">${x.trips?'30½':x.v}</div></div>`;
+ }).join('');
+let fl=left,simEnd='';
+ if(F.players[0].out&&left.length>1){
+  const potNow=F.pot,rounds=fSim();fl=actv();
+  const w=fl.length===1?fl[0]:F.players.filter(p=>!p.out).sort((a,b)=>b.dimes-a.dimes)[0];
+  w.dimes+=F.pot;const prize=F.pot;F.pot=0;F.over=true;
+  const st=F.players.slice().sort((a,b)=>(a.out-b.out)||b.dimes-a.dimes).map(p=>`<div class="rr"><div class="nmv"><b>${p.name}${p===w?' <span class="tag w">winner</span>':''}</b><small>${p.out?'out':p.dimes+' dime'+(p.dimes===1?'':'s')+' left'}</small></div></div>`).join('');
+  simEnd=`<p class="winl"><b>${w.i===0?'You win':w.name+' wins'} the game</b> and takes the pot of ${prize} dime${prize===1?'':'s'}.</p><p>You are out, so the rest of the game was played for you (${rounds} more round${rounds===1?'':'s'}).</p>${st}<hr><p><b>Your last round:</b></p>`;
+ }
+ fq('fResBody').innerHTML=`<h2>${simEnd?'Game over':(left.length<=1&&left[0]?(left[0].i===0?'You win the game':left[0].name+' wins the game'):'Round '+F.round)}</h2>${simEnd}${winLine}<p>${who}${scat?'':'Lowest hand pays a dime into the pot. '}${F.pot&&!simEnd?`Pot: ${F.pot} dime${F.pot===1?'':'s'}.`:''}</p><div class="rows">${rows}</div>${end}`;
+ fq('fNext').textContent=F.over?'New game':'Next round';
+ fRender();
+ F.timer=setTimeout(()=>{if(MODE==='fam')fq('ovF').hidden=false;},500);
+}
+
+/* Play the rest of the game instantly with computer players only. */
+function simWantsKnock(p){
+ const cur=fvalue(p.hand),thr=F.first&&p.i===F.firstSeat?(F.n>=6?20:21):Math.max(19,26-F.turns*.6)+Math.random()*2-1;
+ return cur.v>=thr;
+}
+function simTake(p){
+ const cur=fvalue(p.hand),top=F.disc[F.disc.length-1],cand=p.hand.concat(top),bi=pickDiscard(cand,top);
+ const valA=fvalue(cand.filter((_,k)=>k!==bi)).v;
+ let valB=-1;if(F.disc.length>=3)valB=fvalue(F.disc.slice(-3)).v;
+ const src=(valB>=valA+1&&valB>cur.v+.9)?'disc3':valA>cur.v+.9?'disc':'deck';
+ const got=fDraw(p,src),gone=[];
+ if(src==='disc3'){const k=got;for(const c of p.hand.slice())if(!k.includes(c)){p.hand.splice(p.hand.indexOf(c),1);gone.push(c);}}
+ else gone.push(p.hand.splice(pickDiscard(p.hand,src==='disc'?got[0]:-1),1)[0]);
+ gone.forEach(d=>F.disc.push(d));
+}
+function simSettle(){
+ const act=actv(),vals=act.map(p=>({p,...fvalue(p.hand)})),min=Math.min(...vals.map(x=>x.v)),prot=act.length>3,scat=vals.some(x=>x.scat);
+ const lose=vals.filter(x=>scat?(!x.scat&&!(prot&&x.trips)):(x.v===min&&!(prot&&x.trips))).map(x=>x.p);
+ if(act.every(p=>lose.includes(p)&&p.dimes===0))return;
+ for(const p of lose){if(p.dimes>0){p.dimes--;F.pot++;}else p.out=true;}
+}
+function fSim(){
+ let rounds=0;
+ while(actv().length>1&&rounds<300){
+  rounds++;F.round++;F.dealer=nextAct(F.dealer);
+  F.deck=shuf([...Array(52).keys()]);F.disc=[];
+  for(const p of F.players)p.hand=[];
+  for(let k=0;k<3;k++)for(const p of F.players)if(!p.out)p.hand.push(F.deck.pop());
+  F.disc.push(F.deck.pop());
+  F.knocker=-1;F.first=true;F.firstSeat=nextAct(F.dealer);F.turn=F.firstSeat;F.turns=0;F.drew=null;F.newc=[];
+  let done=actv().some(p=>fvalue(p.hand).scat),safety=0;
+  while(!done&&safety++<400){
+   const p=F.players[F.turn];
+   if(F.knocker<0&&canKnock(p)&&simWantsKnock(p)){F.knocker=p.i;if(F.first&&p.i===F.firstSeat)break;}
+   else{simTake(p);if(fvalue(p.hand).scat)break;}
+   F.first=false;F.turns++;
+   const nx=nextAct(F.turn);
+   if(F.knocker>=0&&nx===F.knocker)break;
+   F.turn=nx;
+  }
+  simSettle();
+ }
+ return rounds;
+}
+
+function fRender(){
+ fq('fam').dataset.n=F.players.length;
+ if(!F)return;
+ const prevS=F._seen||new Set(),nowS=new Set();let ni=0;
+ const an=k=>{nowS.add(k);return prevS.has(k)?'':` anim" style="animation-delay:${(ni++)*70}ms`;};
+ fq('fOpps').innerHTML=F.players.slice(1).map(p=>`<div class="fp${F.turn===p.i&&F.phase==='turn'&&!p.out?' act':''}${p.out?' out':''}"><div class="nm">${p.name}<span>${p.dimes} dime${p.dimes===1?'':'s'}</span></div><div class="coins">${dimeSVG(p.dimes,p.name+' has '+p.dimes+' dimes')}</div><div class="fan">${p.out?'':p.hand.map(()=>backHTML('mini')).join('')}</div><div class="bub${F.knocker===p.i?' k':''}">${p.out?'Out':(p.i===F.dealer?'Dealer · ':'')+(p.say||'')}</div></div>`).join('');
+ const me=F.players[0],mine=F.turn===0&&F.phase==='turn'&&!me.out&&!F.over;
+ const draw=mine&&F.drew===null,disc=mine&&F.drew!==null,top=F.disc[F.disc.length-1];
+ const dt=F.disc.slice(-3),shown=dt.length;
+ fq('fPiles').innerHTML=`<button class="pile${draw?' go':''}" data-p="deck" ${draw?'':'disabled'} aria-label="Take one card from the deck">${backHTML('')}Deck · ${F.deck.length}</button>
+ <div class="pot">${dimeSVG(F.pot,'Pot: '+F.pot+' dimes')}Pot<b>${F.pot}</b></div>
+ <button class="pile${draw?' go':''}" data-p="disc" ${draw?'':'disabled'} aria-label="Take the top discard">${dt.length?`<div class="dfan${shown>3?' wide':''}">${dt.map((c,k)=>`<div class="card${an('d'+c)}">${card52(c)}</div>`).join('')}</div>`:'<div class="slot empty"></div>'}Discards · ${F.disc.length}</button>`;
+ let a='';
+ if(draw)a=`<button data-f="knock" class="pri"${canKnock(me)?'':' disabled'}>Knock${canKnock(me)?'':' (needs 16)'}</button>${F.disc.length>=3?'<button data-f="take3">Swap for top 3 discards</button>':''}`;
+ else if(disc){const n=me.hand.length-3;a=`<span style="color:var(--muted)">Tap ${n===1?'the card':'a card'} to discard${n>1?' ('+n+' to go)':''}</span>`;}
+ fq('fActions').innerHTML=a;
+ const v=fvalue(me.hand);
+ fq('fCoins').innerHTML=dimeSVG(me.dimes,'Your dimes');
+ fq('fMe').textContent=me.out?'You are out':`You · ${me.dimes} dime${me.dimes===1?'':'s'}${me.hand.length===3?` · ${v.trips?'Three of a kind, 30½':v.v+' in '+S52[v.suit].en}`:''}${F.dealer===0?' · Dealer':''}${me.say&&F.knocker===0?' · Knocked':''}`;
+ const srt=h=>h.slice().sort((x,y)=>s52(y)-s52(x)||r52(y)-r52(x));
+ const nw=F.newc||[],mk1=(c,isNew)=>{const ok=disc&&!(F.took==='disc'&&c===F.drew);return `<div class="card${an('h'+c)}${disc?(ok?' ok':' no'):''}${isNew?' new':''}" data-c="${c}"${ok?` role="button" tabindex="0" aria-label="Discard ${cshort(c)}"`:''}>${card52(c)}</div>`;};
+ const nws=srt(me.hand.filter(c=>nw.includes(c))),olds=srt(me.hand.filter(c=>!nw.includes(c)));
+ fq('fnew').innerHTML=nws.length?`<div class="rl">Just taken</div>${nws.map(c=>mk1(c,true)).join('')}`:'';
+ fq('fhand').innerHTML=olds.length?(nws.length?'<div class="rl">Your hand</div>':'')+olds.map(c=>mk1(c,false)).join(''):'';
+ fq('fSnacks').innerHTML=snackHTML();
+ F._seen=nowS;
+}
+function fTap(c){
+ const me=F.players[0];
+ if(!(F.turn===0&&F.phase==='turn'&&F.drew!==null)||!me.hand.includes(c))return;
+ if(F.took==='disc'&&c===F.drew)return;
+ me.hand.splice(me.hand.indexOf(c),1);F.disc.push(c);F.newc=(F.newc||[]).filter(x=>x!==c);me.say='Discarded '+cshort(c);
+ if(me.hand.length>3){fMsg(`Discarded ${cshort(c)}. Discard <b>${me.hand.length-3}</b> more.`);return fRender();}
+ fEndTurn();
+}
+function humanTake(src){
+ if(!F||F.turn!==0||F.drew!==null||F.phase!=='turn')return;
+ if(src==='disc3'){const me=F.players[0],old=me.hand.slice();fDraw(me,src,3);for(const c of old){me.hand.splice(me.hand.indexOf(c),1);F.disc.push(c);}F.newc=[];me.say='Swapped all 3 with the discards';return fEndTurn();}
+ const got=fDraw(F.players[0],src),n=F.players[0].hand.length-3;
+ fMsg(`You took ${got.length>1?got.length+' cards from the discards':got.length&&src==='disc'?cshort(got[0])+' from the discards':cshort(got[0])+' from the deck'}. It is above your hand. Discard <b>${n}</b> card${n>1?'s':''}, one at a time.`);fRender();
+}
+fq('fPiles').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b&&!b.disabled)humanTake(b.dataset.p);});
+fq('fActions').addEventListener('click',e=>{
+ const b=e.target.closest('[data-f]');if(!b||b.disabled||!F||F.turn!==0||F.drew!==null||F.phase!=='turn')return;
+ if(b.dataset.f==='take3'&&F.disc.length>=3)humanTake('disc3');
+ else if(b.dataset.f==='knock'&&canKnock(F.players[0]))fKnock(0);
+});
+fq('fnew').addEventListener('click',e=>{const el=e.target.closest('.card[data-c]');if(el)fTap(+el.dataset.c);});
+fq('fnew').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const el=e.target.closest('.card[data-c]');if(el){e.preventDefault();fTap(+el.dataset.c);}}});
+fq('fhand').addEventListener('click',e=>{const el=e.target.closest('.card[data-c]');if(el)fTap(+el.dataset.c);});
+fq('fhand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const el=e.target.closest('.card[data-c]');if(el){e.preventDefault();fTap(+el.dataset.c);}}});
+fq('fNew').addEventListener('click',()=>fNew(+fq('fN').value));
+fq('fNext').addEventListener('click',()=>{if(F.over)fNew(+fq('fN').value);else fDeal();});
+fq('fTut').addEventListener('click',()=>tutOpen(FTUT));
+fq('fTut2').addEventListener('click',()=>tutOpen(FTUT));
+
+const FTUT=[
+ {t:'The Altenburger version',h:()=>`<p>This is the table game played with a regular 52-card deck, 4 to 8 players, for dimes. Everyone holds <b>three cards</b>. Your hand is worth the <b>total of your best suit</b>.</p>
+ <table class="pt"><tr><th>Card</th><th>Value</th></tr><tr><td>Ace (always high)</td><td>11</td></tr><tr><td>10, Jack, Queen, King</td><td>10 each</td></tr><tr><td>9 down to 2</td><td>face value</td></tr></table>
+ ${row52([12,11,7],56)}
+ <p>Ace, King and 9 of Hearts make <b>30</b>. Cards in other suits do not count toward that total.</p>
+ <p class="note">Aim for the highest hand you can. The lowest hand at the end pays.</p>
+ <p class="note">Every round starts fresh: all 52 cards are shuffled, each player gets three, and just one card is turned face up to start the discard pile.</p>`},
+ {t:'Your turn',h:()=>`<p>The player after the dealer goes first, then play moves around the table. The discard pile is always face up, and you can see its top three cards.</p>
+ <ul><li>Take <b>one card</b> from the deck.</li><li>Or take from the discard pile: either the <b>top card</b> (tap the pile) or the <b>top three cards</b>, which swaps them for your whole hand in one tap. You cannot take two.</li><li>Then <b>discard back down to three</b>, one card at a time.</li></ul>
+ <p>Cards you just took appear in a row <b>above your hand</b>, so you can tell what is new and what you already had. You cannot put back the single card you just took from the discards.</p>
+ <p class="note">If the deck runs out, the discards are reshuffled into a new deck. The top discard stays face up.</p>
+ <p>Or, instead of taking cards, you can <b>knock</b>.</p>`},
+ {t:'Knocking',h:()=>`<p>Knocking ends the round. You need a hand worth <b>16 or more</b> to knock, and you only have to beat <b>one other person</b>, because only the lowest hand pays.</p>
+ <ul><li><b>First player</b> (right after the dealer): if you knock before drawing, nobody else gets to draw, and hands are shown straight away.</li><li><b>Anyone else, any time:</b> after you knock, everyone else gets <b>one more turn</b> to take cards and discard, and then hands are shown.</li></ul>
+ <p class="note">The Knock button stays dim until your hand reaches 16. Knocking early on a medium hand is a gamble, but more players means a better chance someone is lower than you.</p>`},
+ {t:'Dimes and three of a kind',h:()=>`<p>Everyone starts with <b>3 dimes</b>. When hands are shown, the <b>lowest hand pays one dime</b> into the pot. If hands tie for lowest, all of them pay.</p>
+ <p><b>Three of a kind</b> counts as 30½ and <b>saves you</b>: you never pay with it.</p>
+ ${row52([12,25,51],52)}
+ <p>But once only <b>three players are left</b>, nothing saves you.</p>
+ <p><b>Skat:</b> a hand of exactly <b>31</b> (Ace plus two 10-value cards in one suit) ends the round at once. <b>Everyone else pays a dime</b>, unless they hold three of a kind.</p>
+ ${row52([12,8,11],52)}
+ <p>If you are out of dimes you keep playing, until you lose a round. Then you are out. The last player left wins the pot.</p>
+ <p class="note">Snacks are on the table. Nuts, pretzels and candy are free.</p>`}
+];
+
+/* Optional player picker. Default stays random. */
+let pk={mode:'',need:0,sel:[]};
+function pickOpen(mode){
+ const need=+fq('fN').value-2;
+ pk={mode,need,sel:PICK[mode].slice(0,need)};pickRender();fq('ovPick').hidden=false;
+}
+function pickRender(){
+ fq('pkCount').textContent=`Tiner is always seated. You have chosen ${pk.sel.length} of ${pk.need} other seat${pk.need===1?'':'s'}. Any seat you leave open is filled at random.`;
+ fq('pkGrid').innerHTML=NAME_POOL.map(n=>n==='Tiner'?'<button class="pk" aria-pressed="true" disabled>Tiner</button>':`<button class="pk" data-n="${n}" aria-pressed="${pk.sel.includes(n)}"${!pk.sel.includes(n)&&pk.sel.length>=pk.need?' disabled':''}>${n}</button>`).join('');
+}
+fq('pkGrid').addEventListener('click',e=>{
+ const b=e.target.closest('[data-n]');if(!b||b.disabled)return;
+ const i=pk.sel.indexOf(b.dataset.n);if(i>=0)pk.sel.splice(i,1);else if(pk.sel.length<pk.need)pk.sel.push(b.dataset.n);
+ pickRender();
+});
+fq('pkRandom').addEventListener('click',()=>{pk.sel=[];pickRender();});
+fq('pkDone').addEventListener('click',()=>{
+ PICK[pk.mode]=pk.sel.slice();fq('ovPick').hidden=true;
+ if(!F)return;
+ if(F.round<=1&&F.pot===0&&F.phase==='turn'&&F.turns===0)fNew(+fq('fN').value);
+ else fMsg('Players saved. Tap New game to seat them.');
+});
+fq('ovPick').addEventListener('click',e=>{if(e.target===fq('ovPick'))fq('ovPick').hidden=true;});
+fq('fPick').addEventListener('click',()=>pickOpen('fam'));
+
+fq('fSnacks').addEventListener('click',e=>{
+ const b=e.target.closest('[data-snack]');if(!b||b.disabled||!F)return;
+ if(snackFrom(0,b.dataset.snack)){sfx('snack');fRender();}
+});
+
+/* Synthesized sound effects (Web Audio, no files) and hooks. */
+const FX={ctx:null,on:true,out:null};
+try{FX.on=localStorage.getItem('altSnd')!=='0';}catch(e){}
+function ac(){
+ try{if(!FX.ctx){FX.ctx=new(window.AudioContext||window.webkitAudioContext)();const m=FX.ctx.createGain();m.gain.value=.3;const lp=FX.ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;m.connect(lp);lp.connect(FX.ctx.destination);FX.out=m;}if(FX.ctx.state==='suspended')FX.ctx.resume();return FX.ctx;}catch(e){return null;}
+}
+function tone(c,f,t0,dur,type,vol,f2){
+ const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);
+ if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+ g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+ o.connect(g);g.connect(FX.out);o.start(t0);o.stop(t0+dur+.02);
+}
+function noise(c,t0,dur,vol,freq){
+ const n=Math.floor(c.sampleRate*dur),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ const s=c.createBufferSource();s.buffer=b;
+ const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=.8;
+ const g=c.createGain();g.gain.value=vol;
+ s.connect(f);f.connect(g);g.connect(FX.out);s.start(t0);
+}
+function swish(c,t0,dur,vol,f1,f2){
+ const n=Math.floor(c.sampleRate*dur),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+ const s=c.createBufferSource();s.buffer=b;
+ const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;
+ f.frequency.setValueAtTime(f1,t0);f.frequency.exponentialRampToValueAtTime(f2,t0+dur*.85);
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t0);
+ g.gain.exponentialRampToValueAtTime(vol,t0+dur*.35);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+ s.connect(f);f.connect(g);g.connect(FX.out);s.start(t0);
+}
+function sfx(name){
+ if(!FX.on)return;const c=ac();if(!c)return;const t=c.currentTime;
+ try{switch(name){
+  case'card':swish(c,t,.17,.5,1100,4200);noise(c,t+.14,.025,.12,3200);break;
+  case'deal':for(let i=0;i<3;i++){swish(c,t+i*.14,.16,.45,1000+i*150,4000+i*300);noise(c,t+i*.14+.13,.02,.1,3200);}break;
+  case'dime':tone(c,1800,t,.22,'sine',.12);tone(c,2400,t+.08,.26,'sine',.08);break;
+  case'knock':tone(c,150,t,.16,'sine',.5,90);tone(c,135,t+.17,.18,'sine',.45,80);break;
+  case'win':[523,659,784,1047].forEach((f,i)=>tone(c,f,t+i*.13,.4,'sine',.16));break;
+  case'lose':tone(c,294,t,.4,'sine',.12,247);tone(c,220,t+.3,.6,'sine',.1,185);break;
+  case'scat':[784,988,1175,1568].forEach((f,i)=>tone(c,f,t+i*.09,.4,'sine',.13));break;
+  case'tick':tone(c,700,t,.07,'sine',.06);break;
+  case'snack':swish(c,t,.2,.45,700,2800);swish(c,t+.1,.14,.25,1500,3600);noise(c,t+.2,.03,.14,2400);break;
+ }}catch(e){}
+}
+function hook(name,fn){const o=window[name];window[name]=function(...a){try{fn.apply(null,a);}catch(e){}return o.apply(this,a);};}
+function hookAfter(name,fn){const o=window[name];window[name]=function(...a){const r=o.apply(this,a);try{fn.apply(null,a);}catch(e){}return r;};}
+/* Altenburger version */
+hook('fDeal',()=>setTimeout(()=>sfx('deal'),60));
+hook('fDraw',(p)=>{if(p&&p.i===0)sfx('card');});
+hook('fTap',()=>sfx('card'));
+hook('fKnock',()=>sfx('knock'));
+hook('fScat',()=>sfx('scat'));
+hookAfter('fReveal',()=>{
+ setTimeout(()=>{
+  if(MODE!=='fam')return;
+  if((F.lastLost||[]).length)sfx('dime');
+  setTimeout(()=>{
+   const a=actv(),meWon=F.over?(a.length===1&&a[0].i===0):(F.lastWinners||[]).includes(0),meLost=(F.lastLost||[]).includes(0);
+   if(meWon)sfx('win');else if(meLost||F.over)sfx('lose');
+  },400);
+ },500);
+});
+function sndSync(){
+ const b=document.getElementById('bSnd');if(!b)return;
+ b.setAttribute('aria-pressed',String(FX.on));b.setAttribute('aria-label','Sound '+(FX.on?'on':'off'));
+ b.querySelector('span').textContent=FX.on?'Sound on':'Sound off';
+ b.classList.toggle('muted',!FX.on);
+}
+document.getElementById('bSnd').addEventListener('click',()=>{
+ FX.on=!FX.on;try{localStorage.setItem('altSnd',FX.on?'1':'0');}catch(e){}
+ sndSync();if(FX.on)sfx('tick');
+});
+sndSync();
+
+/* Table talk: players pass along headlines from the Delphos Herald (collected Dec 22, 2026. Games are played in Ottoville; the Delphos Herald is the closest paper). */
+const HEADS=[
+ {d:'The Ottoville boys played Fort Jennings the very next night.',t:'Ottoville girls beat Miller City',k:'sports',say:'Did you hear the Ottoville girls beat Miller City in PCL play on Dec. 10?',r:['Good for the girls.','Now that is how you do it.','Miller City is tough to beat.']},
+ {d:'It is on file at the village if you want to read it.',t:'Ordinance 2026-08',k:'news',say:'The Ottoville village notice says council approved <i>Ordinance 2026-08</i>, the income tax change. Did you see?',r:['Taxes. Never fails.','I will have to read up on that.']},
+ {d:'The BPA met earlier that day, at 4:15.',t:'Council',k:'news',say:'Ottoville council met Monday, Dec. 21, at the Municipal Center. Anybody go?',r:['Not me.','I never miss a meeting. Well, almost never.']},
+ {d:'That snapped Ottoville\u2019s two-game winning streak.',t:'Fort Jennings 57, Ottoville 23',k:'sports',say:'Did you see the Fort Jennings and Ottoville boys game? <i>Fort Jennings 57, Ottoville 23</i>, Dec. 11.',r:['Ottoville will bounce back.','Fort Jennings always plays us tough.','Rivalry games are never pretty.']},
+ {d:'That was one day after the loss to Fort Jennings.',t:'Spencerville 66, Ottoville 26',k:'sports',say:'Did you hear? <i>Spencerville 66, Ottoville 26</i>, boys, Dec. 12.',r:['Tough night for the boys.','They will get the next one.']},
+ {d:'Jefferson lost in overtime that same day.',t:'Delphos St. John\u2019s 72, Elida 40',k:'sports',say:'The Jays rolled Elida on Dec. 12. <i>St. John\u2019s 72, Elida 40</i>.',r:['Go Jays!','That is a big win.']},
+ {d:'Two points. That is all it took.',t:'Perry 47, Delphos Jefferson 45 (OT)',k:'sports',say:'Did you hear? <i>Perry 47, Jefferson 45</i> in overtime, Dec. 12.',r:['Two points. Ouch.','Overtime, no less.']},
+ {d:'The Miller City boys won that day too, 57 to 44 over Leipsic.',t:'Miller City girls 57, Kenton 16',k:'sports',say:'Miller City girls beat Kenton on Dec. 12. <i>Miller City 57, Kenton 16</i>.',r:['Now that is a blowout.','Miller City has a good team.']},
+ {d:'St. John\u2019s won by 32 that same day.',t:'Columbus Grove 44, Arlington 30',k:'sports',say:'Columbus Grove boys won on Dec. 12. <i>Columbus Grove 44, Arlington 30</i>.'},
+ {d:'The Herald ran it Dec. 21.',t:'St. John\u2019s welcomes Spencer Wells as new head football coach',k:'sports'},
+ {d:'The Herald ran it Dec. 20.',t:'Allen East leads the way at Allen County Invitational',k:'sports'},
+ {d:'The Herald ran it Dec. 19.',t:'Bluffton pulls away from Jefferson in NWC opener',k:'sports',r:['Wildcats have a tough one.','Jefferson will bounce back.']},
+ {d:'That ran Dec. 15.',t:'The Hardwood Report',k:'sports',say:'Have you read <i>{t}</i> in the Herald?'},
+ {d:'That ran Dec. 19.',t:'Friday Winter Sports Scores',k:'sports',say:'Did you see the <i>{t}</i> in the Herald?'},
+ {t:'Community Christmas Project impacts nearly 80 families',k:'news',r:['That is a lot of good being done.','This town takes care of its own.']},
+ {t:'St. John\u2019s offers annual Christmas Eve Pageant',k:'news',r:['I love that pageant.','We should all go this year.']},
+ {t:'Community gathers for Christmas worship',k:'news'},
+ {d:'The Herald ran it Dec. 17.',t:'School board recognizes local business support',k:'news'},
+ {t:'BBB\u2019s 12 Scams of Christmas returns',k:'news',r:['Do not give anybody your card number.','I never answer the phone for those.']},
+ {t:'Herald takes a look back at 2026',k:'news',r:['What a year it was.','Where did 2026 go?']}
+];
+const DFALL='I read it in the Herald, the closest paper to Ottoville.';
+const REACT={sports:['Go Jays!','I will have to catch a game.','Well, how about that.','Kids work hard.'],news:['Well, how about that.','I had not heard that.','That is Ottoville for you.','Good for them.']};
+const LEADS=['Listen to this…','Hey, did anybody hear…','Did you hear\u2026','Say, did you hear\u2026','Did you see in the Herald\u2026','Did you read\u2026'];
+let CHAT={log:[],bag:[],gen:0};
+function chatPick(a){return a[Math.floor(Math.random()*a.length)];}
+function chatRender(){
+ const el=$('chatLog');if(!el)return;
+ el.innerHTML=CHAT.log.map(m=>`<div class="cm"><b>${m.who}</b> ${m.html}</div>`).join('');
+ el.scrollTop=el.scrollHeight;
+}
+function chatSay(who,html){CHAT.log.push({who,html});if(CHAT.log.length>8)CHAT.log.shift();chatRender();}
+
+const FILLER=['Is that coffee fresh?','I should have worn a sweater.','Somebody turn up the radio.','My knees say it is going to snow.','Who brought the good pretzels?','I will have a handful of nuts, thank you.','Pass the candy this way.','I have not had a good hand all night.','Slow and steady wins this one.','Mind the pot, it is growing.','These dimes are getting lonely.','Deal them out, deal them out.','That clock is slow, I swear.','Did somebody say pie?','I can smell something good from the kitchen.','It is a good night for cards.','Let me find my glasses.','The deck is getting thin.','Whose turn is it?','I am keeping my cards close tonight.','I could sit here all night.','Does anybody know what time it is?','Hold on, I need to count my dimes again.','Somebody wake me when it is my turn.','Who has been into the pretzels?','These cards are colder than the Maumee in January.','Somebody pass the nuts.','I could use a cup of coffee.','Pay attention now, it is your turn.','I am just here for the snacks.','Is the radio on?','My feet hurt.','Deal them slow, I am thinking.','This reminds me of Sunday afternoons.','Anybody hungry?','I had a good hand last round, I swear.','Do not look at my cards.','Not so fast, I am still deciding.','Nice weather we are not having.'];
+const TRASH=['You shuffle like you are churning butter.','I could play this hand with my eyes closed.','Your luck ran out about three rounds ago.','Is that all you have got?','You are playing like it is your first night.','I will take those dimes, thank you very much.','Do not cry when I knock.','You could not bluff your way out of a paper bag.','Everybody here is playing for second place.','Go ahead, make my day.','You talk a big game for a small pile.','I have seen cold decks, but yours takes the cake.','I have seen better hands on a scarecrow.','You discard like you are paying by the card.','Keep dreaming, I have got this one.','You are going to run out of dimes, friend.','Somebody is bluffing, and it is not me.','You could not win a hand if I dealt it to you.','Better start counting your dimes.','That is the worst poker face in Ottoville.','Go ahead and knock, I dare you.','I am not scared of you.'];
+const ONWIN=['Beginner\u2019s luck, {n}.','Do not get used to it, {n}.','Okay {n}, that was a good one.','Lucky, {n}. Plain lucky.'];
+const ONLOSE=['Pay up, {n}!','Ha! Pay up, {n}.','Better luck next time, {n}.','Ouch, {n}.'];
+const ONKNOCK=['Knocking already, {n}? Bold.','Hold your horses, {n}.','Easy there, {n}.','Well, look at {n} knock.'];
+const TINER_COINS=['Uncirculated coins?','Uncirculated coins? Anybody?','Any uncirculated coins in that pot?'];
+const AUCTION=['I need a new lamp. Hoping the next auction has one.','Did you see the sale bill for the next auction?','I am bringing my own lawn chair to the next auction.','Somebody always overpays at the auction.','I am looking for old coins at the next auction.','Is the next auction a farm sale or a household one?','When is the next auction?','Is there an auction this weekend?','I am saving my dimes for the next auction.','Anybody going to the next auction?','I saw a box lot I want at the next auction.'];
+const CASINO=['Anybody want to carpool to the casino next time?','I am bringing a roll of quarters to the casino.','The buffet at the casino is worth the drive.','Last time at the casino I broke even. That counts.','I will stop at the casino after the next auction.','Do not let me near the slots, I will not leave.','When are we going to the casino next?','Who is driving to the casino next time?','I am due for a good night at the casino.','Next trip to the casino, I am bringing lucky socks.','Did anyone win anything at the casino last time?'];
+const AUCREP=['Sounds good to me.','Wake me up when it is time to leave.','I will ride along.','Count me in.','Bring a thermos.','Save me a seat.'];
+const TINER_TRASH=['You play cards like you drive a tractor. In circles!','You couldn’t find your own hand with a flashlight!','You don\u2019t know shit from Shinola!','You don\u2019t know shit from Shinola, and you never did!'];
+function chatTiner(txt,delay){const t=F&&F.players.find(p=>p.name==='Tiner'&&!p.out);if(!t)return;const g=CHAT.gen;setTimeout(()=>{if(g===CHAT.gen)chatSay('Tiner',txt);},delay||700);}
+function chatOther(excl){const al=F.players.filter(p=>p.i!==0&&!p.out&&!excl.includes(p.i));return al.length?chatPick(al):null;}
+function chatSpecial(a,gen){
+ const t=F.players.find(p=>p.name==='Tiner'&&!p.out);
+ const r=Math.random();
+ if(t&&r<.4){chatSay('Tiner',chatPick(TINER_COINS));return;}
+ const pool=r<.7?AUCTION:CASINO,who=r<.7?a:a;
+ chatSay(who.name,chatPick(pool));
+ const b=chatOther([a.i]);if(b&&Math.random()<.6)setTimeout(()=>{if(gen!==CHAT.gen)return;chatSay(b.name,chatPick(AUCREP));},1500);
+}
+function chatBanter(){
+ const a=chatOther([]);if(!a)return;const gen=CHAT.gen;
+ if(Math.random()<.14)return chatSpecial(a,gen);
+ const trash=Math.random()<.5;chatSay(a.name,chatPick(trash?(a.name==='Tiner'&&Math.random()<.6?TINER_TRASH:TRASH):FILLER));
+ const b=chatOther([a.i]);
+ if(b&&Math.random()<.6)setTimeout(()=>{if(gen!==CHAT.gen)return;chatSay(b.name,chatPick(trash?['Says you.','We will see about that.','Big talk.','Ha!','Oh, is that right?','Bring it on.','Keep talking.']:['I know it.','You can say that again.','Mm hm.','That is the truth.','Well said.','Is that so?','Imagine that.']));},1500);
+}
+
+/* Calendar-aware talk, based on the real date. */
+function easterDate(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da);}
+function nthDow(y,mo,dow,n){const d=new Date(y,mo,1);d.setDate(1+((dow-d.getDay()+7)%7)+7*(n-1));return d;}
+function chatHolidayLine(){
+ const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),out=[];
+ const days=d=>Math.round((d-t0)/864e5),plural=n=>n+(n===1?' day':' days');
+ for(const y of [now.getFullYear(),now.getFullYear()+1]){
+  const hs=[
+   ['New Year\u2019s Day',new Date(y,0,1),'Happy New Year, everybody!'],
+   ['Tiner\u2019s birthday on Feb. 19',new Date(y,1,19),'Happy birthday, Tiner!'],
+   ['St. Patrick\u2019s Day',new Date(y,2,17),'Happy St. Patrick\u2019s Day! Wear green.'],
+   ['Easter',easterDate(y),'Happy Easter, everybody!'],
+   ['the Fourth of July',new Date(y,6,4),'Happy Fourth of July!'],
+   ['Halloween',new Date(y,9,31),'Happy Halloween! Who has the candy?'],
+   ['Thanksgiving',nthDow(y,10,4,4),'Happy Thanksgiving, everybody!'],
+   ['Christmas',new Date(y,11,25),'Merry Christmas, everybody!']];
+  for(const [nm,d,wish] of hs){const n=days(d);
+   if(n===0)out.push(wish,wish);
+   else if(n>0&&n<=14)out.push(nm.includes('Tiner')?`Tiner\u2019s birthday is Feb. 19, just ${plural(n)} away.`:`Only ${plural(n)} until ${nm}.`);}
+  const lab=nthDow(y,8,1,1),n=days(lab);
+  if(n>=0&&n<=21)out.push(n<=4?'Park Carnival is this weekend, Labor Day weekend!':`Park Carnival is coming up on Labor Day weekend, only ${plural(n)} off.`,'Are you going to the Park Carnival?');
+ }
+ return out.length?chatPick(out):null;
+}
+function chatHoliday(){
+ const txt=chatHolidayLine();if(!txt)return false;
+ const a=chatOther([]);if(!a)return false;const gen=CHAT.gen;
+ const bday=/birthday, Tiner/.test(txt);
+ if(bday){const sp=chatOther([(F.players.find(p=>p.name==='Tiner')||{}).i]);if(sp)chatSay(sp.name,txt);else chatSay(a.name,txt);chatTiner(chatPick(['Thank you. Uncirculated coins?','Thank you kindly.']),1500);return true;}
+ chatSay(a.name,txt);
+ const b=chatOther([a.i]);if(b&&Math.random()<.5)setTimeout(()=>{if(gen!==CHAT.gen)return;chatSay(b.name,chatPick(['Time flies.','Already?','I love this time of year.','Where does the time go?']));},1500);
+ return true;
+}
+function chatRound(){
+ if(F&&Math.random()<.22&&chatHoliday())return;
+ if(F&&Math.random()<.6)return chatBanter();
+ if(!F)return;
+ const alive=F.players.filter(p=>p.i!==0&&!p.out);if(!alive.length)return;
+ if(!CHAT.bag.length)CHAT.bag=shuf(HEADS.map((_,i)=>i));
+ const h=HEADS[CHAT.bag.pop()],a=chatPick(alive),gen=CHAT.gen;
+ chatSay(a.name,h.say?h.say.replace('{t}',h.t):chatPick(LEADS)+` <i>${h.t}</i>?`);
+ const others=alive.filter(p=>p!==a);
+ if(others.length){const b=chatPick(others);
+  setTimeout(()=>{if(gen!==CHAT.gen)return;chatSay(a.name,h.d||DFALL);},1700);
+  setTimeout(()=>{if(gen!==CHAT.gen)return;chatSay(b.name,chatPick(h.r&&Math.random()<.7?h.r:REACT[h.k]));},3600);}
+ else setTimeout(()=>{if(gen!==CHAT.gen)return;chatSay(a.name,h.d||DFALL);},1700);
+}
+(function(){
+ const nf=fNew;fNew=function(){CHAT.gen++;CHAT.log=[];CHAT.bag=[];chatRender();return nf.apply(this,arguments);};
+ const sT=fStartTurn;fStartTurn=function(){const r=sT.apply(this,arguments);try{
+  const p=F&&F.players[F.turn];
+  if(p&&p.i!==0&&!p.out&&Math.random()<.1){const trash=Math.random()<.4;const pool=trash?(p.name==='Tiner'&&Math.random()<.5?TINER_TRASH:TRASH):FILLER;setTimeout(()=>{if(F&&F.players[F.turn]===p)chatSay(p.name,chatPick(pool));},600);}
+ }catch(e){}return r;};
+ const nd=fDeal;fDeal=function(){const r=nd.apply(this,arguments);chatRound();try{
+  const t=F.players.find(p=>p.name==='Tiner'&&!p.out);
+  if(t&&t.hand.length&&fvalue(t.hand).v<=11&&!fvalue(t.hand).trips&&Math.random()<.25)chatTiner('Oggie for myself!',900);
+  else if(t&&F.players.filter(p=>!p.out).length===2)chatTiner('Oggie!',900);
+ }catch(e){}return r;};
+
+ const nk=fKnock;fKnock=function(i){const r=nk.apply(this,arguments);try{const a=chatOther([i]),k=F.players[i];if(a&&k&&k.i!==0||a&&k&&k.i===0)chatSay(a.name,chatPick(ONKNOCK).replace('{n}',i===0?'you':k.name));if(k.name!=='Tiner'&&Math.random()<.7)chatTiner('Oggie!',900);}catch(e){}return r;};
+ const nr=fReveal;fReveal=function(){const r=nr.apply(this,arguments);try{
+  const w=(F.lastWinners||[])[0],l=(F.lastLost||[])[0],nm=i=>i===0?'you':F.players[i].name;
+  if((F.lastLost||[]).some(x=>F.players[x]&&F.players[x].name==='Tiner')&&Math.random()<.3)chatTiner('Oggie for myself!',1200);
+  if(Math.random()<.15)chatTiner(chatPick(TINER_COINS),2200);
+  if(w!=null){const a=chatOther([w]);if(a)chatSay(a.name,chatPick(ONWIN).replace('{n}',nm(w)));}
+  if(l!=null&&Math.random()<.7){const a=chatOther([l]);if(a)chatSay(a.name,chatPick(ONLOSE).replace('{n}',nm(l)));}
+ }catch(e){}return r;};
+})();
+
+try{var jh=document.getElementById('jsHint');if(jh)jh.remove();}catch(e){}
+/* Startup */
+/* Auto-fit: the player's hand grows as large as the screen allows, with no page scrolling. */
+function fitHand(){
+ const fam=$('fam');
+ if(!matchMedia('(min-width:700px) and (min-height:560px)').matches){fam.style.removeProperty('--hm');return;}
+ const set=v=>{fam.style.setProperty('--hm',v);fam.style.setProperty('--pm',Math.max(.8,Math.min(1.2,.6+v*.3)));};
+ let hm=1.6;set(hm);
+ while(fitOver()&&hm>.7){hm=Math.round((hm-.05)*100)/100;set(hm);}
+}
+function fitOver(){const fam=$('fam');return fam.scrollHeight>fam.clientHeight+1||[...fam.children].some(c=>c.id!=='chat'&&c.id!=='fSnacks'&&!c.hidden&&c.scrollHeight>c.clientHeight+1);}
+{const _fm=fMsg;fMsg=function(){const r=_fm.apply(this,arguments);if(F)fitHand();return r;};}
+{const _fr=fRender;fRender=function(){const r=_fr.apply(this,arguments);fitHand();return r;};}
+window.addEventListener('resize',()=>{if(F)fitHand();});
+/* Start screen: 4 players by default; the player confirms before anything is dealt. */
+let startN=4;
+function stRender(){
+ $('stN').innerHTML=[4,5,6,7,8].map(n=>`<button class="pk" data-n="${n}" aria-pressed="${n===startN}">${n}</button>`).join('');
+ $('stNote').textContent=`${startN} players: you and ${startN-1} others. Everyone starts with 3 dimes.`;
+ $('fN').value=String(startN);
+}
+$('stN').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;startN=+b.dataset.n;stRender();});
+$('stGo').addEventListener('click',()=>{$('ovStart').hidden=true;fNew(startN);});
+$('stPick').addEventListener('click',()=>pickOpen('fam'));
+$('stHow').addEventListener('click',()=>tutOpen(FTUT));
+stRender();
+let seenT=false;
+try{seenT=!!localStorage.getItem('altFamTut');}catch(e){}
+if(!seenT)tutOpen(FTUT);
+
+/* WDOH radio toggle. Set stream to a direct audio URL if one is known. */
+const WDOH={stream:''};
+let radioAudio=null,radioOn=false;
+function radioSet(on){
+ radioOn=on;
+ const b=$('bRadio');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label','WDOH radio, '+(on?'on':'off'));
+ b.querySelector('span').textContent=on?'On air':'Radio off';
+ $('radioBar').hidden=!on;
+ if(!on){if(radioAudio){radioAudio.pause();radioAudio.src='';radioAudio=null;}return;}
+ if(!WDOH.stream){$('radioStat').textContent='The station plays in its own player. Tap the link to listen while you play.';return;}
+ $('radioStat').textContent='Tuning in…';
+ radioAudio=new Audio(WDOH.stream);
+ radioAudio.addEventListener('playing',()=>{$('radioStat').textContent='Playing live.';});
+ radioAudio.addEventListener('error',()=>{$('radioStat').textContent='The stream would not start inside this page. Use the link to listen.';});
+ radioAudio.play().catch(()=>{$('radioStat').textContent='The stream would not start inside this page. Use the link to listen.';});
+}
+$('bRadio').addEventListener('click',()=>radioSet(!radioOn));
+
+</script>
+</body>
+</html>
