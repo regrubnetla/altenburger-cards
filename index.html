@@ -291,7 +291,7 @@ table.pt td:last-child,table.pt th:last-child{text-align:right}
 </head>
 <body>
 <noscript><p style="font:20px system-ui;padding:24px;color:#fff;background:#1d4636">This game needs JavaScript. Open this file in Chrome, Safari or Edge, not in a file preview.</p></noscript>
-<script>window.addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#b3261e;color:#fff;font:16px system-ui;padding:10px 14px';d.textContent='Something went wrong: '+(e.message||'error')+' (line '+(e.lineno||'?')+'). Please tell Claude this message.';document.body.appendChild(d);});</script>
+<script>window.addEventListener('error',function(e){if(e.message==='Script error.'&&!e.lineno)return;var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#b3261e;color:#fff;font:16px system-ui;padding:10px 14px';d.textContent='Something went wrong: '+(e.message||'error')+' (line '+(e.lineno||'?')+'). Please tell Claude this message.';document.body.appendChild(d);});</script>
 
 <div id="radioBar" hidden><div class="rb"><b>WDOH Fun 107.1</b> · Delphos, Ohio<div id="radioStat"></div><a id="radioLink" href="https://listen.surfernetwork.com/player/wdoh-sif0g4" target="_blank" rel="noopener">Open the live player</a></div></div>
 <div id="fam">
