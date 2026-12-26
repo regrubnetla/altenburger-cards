@@ -1,0 +1,66 @@
+name: Update headlines
+
+on:
+  schedule:
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  headlines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read the Delphos Herald feed
+        run: |
+          cat > headlines-job.js <<'JOBEOF'
+          // Reads the Delphos Herald feed and writes headlines.json for the game.
+          const fs = require('fs');
+          const FEED = process.env.FEED || 'https://www.delphosherald.com/feed/';
+          const decode = s => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, ' ')
+            .replace(/&#8217;|&rsquo;|&#039;/g, '\u2019').replace(/&#8216;/g, '\u2018').replace(/&#8220;|&#8221;|&quot;/g, '"')
+            .replace(/&#8211;|&#8212;|&ndash;|&mdash;/g, '-').replace(/&#8230;|&hellip;/g, '...').replace(/&nbsp;/g, ' ')
+            .replace(/&#038;|&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+          const tag = (x, n) => { const m = x.match(new RegExp('<' + n + '[^>]*>([\\s\\S]*?)</' + n + '>')); return m ? m[1] : ''; };
+          // Skip sad news and anything not suited to a cheerful card table.
+          const SKIP = /obituar|passed away|dies\b|died\b|death|funeral|memorial|arrest|crash|killed|fatal|police|sheriff|court|charged|indict|fire\b|missing|overdose|shooting|abuse/i;
+          const SPORTS = /sport|basketball|football|wrestl|volleyball|soccer|baseball|softball|track|golf|\bbeat\b|\bwin\b|\bwins\b|\bdefeat|\btops\b|\bfalls\b|\bscores?\b|\d+,?\s.*\d+/i;
+          (async () => {
+            let xml;
+            try {
+              const r = await fetch(FEED, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; AltenburgerCardsBot/1.0)' } });
+              if (!r.ok) { console.log('Feed answered', r.status, '. Keeping the current file.'); return; }
+              xml = await r.text();
+            } catch (e) { console.log('Could not read the feed:', e.message, '. Keeping the current file.'); return; }
+            const items = [];
+            for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+              const x = m[1], t = decode(tag(x, 'title'));
+              if (!t || t.length < 12 || SKIP.test(t)) continue;
+              let d = decode(tag(x, 'description')).replace(/The post .* appeared first on .*$/i, '').replace(/\[?(\.\.\.|\u2026)\]?\s*$/, '').trim();
+              if (SKIP.test(d)) d = '';
+              const cut = d.match(/^(.{40,170}?[.!?])(\s|$)/);
+              d = cut ? cut[1] : (d.length > 170 ? '' : d);
+              const cats = [...x.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/g)].map(c => decode(c[1])).join(' ');
+              const when = new Date(decode(tag(x, 'pubDate')));
+              items.push({ t, k: SPORTS.test(cats + ' ' + t) ? 'sports' : 'news', d, date: isNaN(when) ? '' : when.toISOString().slice(0, 10) });
+            }
+            if (items.length < 4) { console.log('Only', items.length, 'usable items. Keeping the current file.'); return; }
+            const out = JSON.stringify({ updated: new Date().toISOString().slice(0, 10), items: items.slice(0, 25) }, null, 1);
+            fs.writeFileSync('headlines.json', out + '\n');
+            console.log('Wrote', Math.min(items.length, 25), 'headlines.');
+          })();
+
+          JOBEOF
+          node headlines-job.js
+          rm headlines-job.js
+      - name: Save headlines.json
+        run: |
+          git config user.name "headlines bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add headlines.json || true
+          git diff --cached --quiet || (git commit -m "Update headlines" && git push)
