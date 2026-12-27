@@ -41,12 +41,29 @@ button:focus-visible,.card:focus-visible{outline:2px solid var(--brass);outline-
 .fan{display:flex;overflow:hidden;min-height:calc(var(--cw)*.8)}
 .fan .mini{width:calc(var(--cw)*.5);margin-left:calc(var(--cw)*-.34);flex:none}
 .fan .mini:first-child{margin-left:0}
+.fan .mini.up{margin-left:calc(var(--cw)*.03)}
+.fan .mini.up:first-child{margin-left:0}
 .bub{font-size:16px;color:var(--muted);min-height:22px}
 .s1{grid-column:1;grid-row:1}.s2{grid-column:3;grid-row:1}.s0{grid-column:2;grid-row:2}
 .slot{width:var(--cw);aspect-ratio:100/155;border-radius:calc(var(--cw)*.07);border:1px dashed #ffffff24}
 .slot .card{margin:0}
 #actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:42px;align-items:center}
 .me{font-size:17px;color:var(--muted);text-align:center}
+#fMe{display:flex;align-items:flex-end;justify-content:center;gap:6px;position:relative}
+#fSoda{all:unset;cursor:pointer;display:block;width:26px;height:66px;flex:none;margin-top:0;position:relative;z-index:4;transform-origin:50% 94%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#fSoda svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 2px 2px #0004)}
+#fSoda:focus-visible{outline:3px solid #f2b84b;outline-offset:3px;border-radius:8px}
+#fSoda .bub{opacity:0}
+#fSoda.sip{animation:sodaSip 1.5s ease-in-out}
+#fSoda.sip .bub{animation:sodaBub 1.4s ease-in}
+#fSoda.nope{animation:sodaNope .35s}
+#sodaTip{position:absolute;left:34px;top:-30px;font:700 15px/1 var(--sans,system-ui);color:#fff;background:#1f5f5b;border-radius:10px;padding:5px 9px;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:5}
+#sodaTip.on{opacity:1;transform:none}
+@keyframes sodaSip{0%{transform:none}22%{transform:translate(12px,-22px) rotate(72deg)}72%{transform:translate(12px,-22px) rotate(72deg)}100%{transform:none}}
+@keyframes sodaBub{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-26px)}}
+@keyframes sodaNope{0%,100%{transform:none}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){#fSoda.sip,#fSoda.sip .bub,#fSoda.nope{animation:none}}
+
 .card{width:var(--cw);aspect-ratio:100/155;flex:none;border-radius:calc(var(--cw)*.075);box-shadow:0 2px 7px #0007;transition:transform .15s,filter .15s;background:var(--paper);user-select:none;-webkit-user-select:none}
 .card svg{display:block;width:100%;height:100%}
 .card.ok{cursor:pointer}
@@ -65,6 +82,7 @@ button:focus-visible,.card:focus-visible{outline:2px solid var(--brass);outline-
 .tbody ul{margin:0 0 10px;padding-left:20px}
 .tbody li{margin-bottom:4px}
 .tbody small,.note{color:#5d5436}
+.tnav2{border-top:0;padding-top:0}.tnav2 button{width:100%}
 .tnav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-top:1px solid #0002}
 .sheet button{color:var(--ink);background:#0000000c;border-color:#0000002e}
 .sheet button.pri{background:#2c6249;color:#fff;border-color:#2c6249}
@@ -212,6 +230,8 @@ table.pt td:last-child,table.pt th:last-child{text-align:right}
  .fp .dimes{height:26px;width:auto}
  .fp .fan{min-height:calc(var(--ch)*.3)}
  .fan .mini{width:calc(var(--ch)*.2);margin-left:calc(var(--ch)*-.11)}
+ .fan .mini.up{margin-left:calc(var(--ch)*.012)}
+ .fan .mini.up:first-child{margin-left:0}
  .fp .bub{min-height:0;font-size:13px;line-height:1.2;max-height:2.4em;overflow:hidden}
  .piles{grid-area:piles;padding:2px 0 0;gap:12px;flex-wrap:nowrap;justify-content:center;align-items:center}
  .pile{font-size:14px}
@@ -232,6 +252,9 @@ table.pt td:last-child,table.pt th:last-child{text-align:right}
  #fCoins{grid-area:coins;justify-self:end}
  #fCoins .dimes{height:34px;width:auto}
  #fMe{grid-area:me;justify-self:start;align-self:center;font-size:16px;text-align:left}
+ #fSoda{width:34px;height:88px;margin-top:-50px}
+ #sodaTip{left:38px;top:-46px}
+
  #fnew{grid-area:new;min-height:calc(var(--cw2)*var(--hm)*1.55 + 20px);padding-top:0;align-content:flex-end}
  #fhand{grid-area:hand;min-height:calc(var(--cw2)*var(--hm)*1.55 + 20px);padding-top:0;align-content:flex-end}
  #fhand,#fnew{gap:8px}
@@ -315,14 +338,23 @@ table.pt td:last-child,table.pt th:last-child{text-align:right}
  <div id="fSnacks"></div>
  <div id="fActions"></div>
  <div id="fCoins" class="mycoins"></div>
- <div class="me" id="fMe"></div>
+ <div class="me" id="fMe"><button id="fSoda" type="button" aria-label="Take a sip of cola" title="Tap for a sip"><svg viewBox="0 0 40 100" aria-hidden="true"><defs><clipPath id="sodaClip"><path d="M16 14 V28 C16 36 6 38 6 50 V86 C6 93 11 97 20 97 C29 97 34 93 34 86 V50 C34 38 24 36 24 28 V14 Z"/></clipPath></defs>
+<path d="M16 14 V28 C16 36 6 38 6 50 V86 C6 93 11 97 20 97 C29 97 34 93 34 86 V50 C34 38 24 36 24 28 V14 Z" fill="#cfe9e0" fill-opacity=".55"/>
+<g clip-path="url(#sodaClip)"><rect id="sodaLiq" x="4" y="42" width="32" height="56" fill="#3b2012"/><rect id="sodaFoam" x="4" y="42" width="32" height="3" fill="#c9a27a"/>
+<g class="bub" fill="#e9d3b4"><circle cx="14" cy="88" r="1.6"/><circle cx="23" cy="92" r="1.2"/><circle cx="27" cy="84" r="1.5"/><circle cx="17" cy="80" r="1.1"/></g></g>
+<rect x="6" y="57" width="28" height="22" fill="#f3ead2"/><rect x="6" y="57" width="28" height="3.5" fill="#1f7a72"/><rect x="6" y="75.5" width="28" height="3.5" fill="#1f7a72"/>
+<text x="20" y="70.5" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="9.5" fill="#1b4f4a">Cola</text>
+<path d="M16 14 V28 C16 36 6 38 6 50 V86 C6 93 11 97 20 97 C29 97 34 93 34 86 V50 C34 38 24 36 24 28 V14 Z" fill="none" stroke="#3f7f73" stroke-width="1.6"/>
+<path d="M10.5 50 V84" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/><path d="M18 17 V27" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="14.2" y="8" width="11.6" height="6.5" rx="1.4" fill="#c4cacf" stroke="#6d757c" stroke-width="1"/><path d="M15.5 10 V14 M18 10 V14 M20.5 10 V14 M23 10 V14" stroke="#6d757c" stroke-width=".8"/></svg></button><span id="sodaTip" aria-live="polite"></span><span id="fMeT"></span></div>
  <div id="fnew"></div>
  <div id="fhand"></div>
 </div>
 <div class="ov" id="ovStart">
  <div class="sheet" role="dialog" aria-modal="true" aria-label="Start a game">
-  <div class="tbody"><h2>Altenburger version</h2><p>How many players at the table, counting you? Tiner is always seated.</p><div class="picks" id="stN"></div><p id="stNote"></p><p><button id="stOnline">Play online with family</button></p><p id="jsHint" style="color:#b3261e;font-weight:600">If the buttons do nothing, this file is open in a preview that blocks the game. Open it in Safari, Chrome or Edge, or use the web link instead.</p></div>
+  <div class="tbody"><h2>Altenburger version</h2><p>How many players at the table, counting you? Tiner is always seated.</p><div class="picks" id="stN"></div><p id="stNote"></p><p id="jsHint" style="color:#b3261e;font-weight:600">If the buttons do nothing, this file is open in a preview that blocks the game. Open it in Safari, Chrome or Edge, or use the web link instead.</p></div>
   <div class="tnav"><button id="stHow">How to play</button><button id="stPick">Choose players</button><button id="stGo" class="pri">Start game</button></div>
+  <div class="tnav tnav2"><button id="stOnline">Play online with family</button></div>
  </div>
 </div>
 <div class="ov" id="ovNet" hidden>
@@ -537,7 +569,16 @@ function expC(s){return s.replace(/\u0003(\d+)\u0004/g,(m,c)=>`<div class="card"
 let MSG='';
 function fMsg(h){MSG=h;fq('fMsg').innerHTML=rs(typeof h==='function'?h(0):h,0);}
 const actv=()=>F.players.filter(p=>!p.out);
-function nextAct(i){let j=i;do{j=(j+1)%F.n;}while(F.players[j].out);return j;}
+function nextIn(i){let j=i;do{j=(j+1)%F.n;}while(F.players[j].out);return j;}
+/* Next player who still takes turns: not out, and not safe with three of a kind. */
+function nextAct(i){let j=i,k=0;do{j=(j+1)%F.n;k++;}while((F.players[j].out||F.players[j].safe)&&k<=F.n);return j;}
+/* Three of a kind saves a player (unless only 3 remain): the hand goes face up and they stop drawing. */
+function laySafe(){
+ const out=[];
+ if(actv().length>3)for(const p of actv())if(!p.safe&&fvalue(p.hand).trips){p.safe=true;p.say='I\u2019m safe!';out.push(p);}
+ return out;
+}
+const safeMsg=l=>l.map(p=>`<b>${Y(p.i,'laid','laid')} down three of a kind.</b> ${Y(p.i,'are safe','is safe')}.`).join(' ');
 
 function fNew(n){
  clearTimeout(F&&F.timer);
@@ -551,17 +592,19 @@ function fNew(n){
 }
 function fDeal(){
  clearTimeout(F.timer);
- F.round++;F.dealer=nextAct(F.dealer);
+ F.round++;for(const p of F.players)p.safe=false;F.dealer=nextIn(F.dealer);
  let snk='';if(F.round>1){if(Math.random()<.75)snackNibble();snk=snackRefill();}
  F.deck=shuf([...Array(52).keys()]);F.disc=[];
  for(const p of F.players){p.hand=[];p.say='';}
  for(let k=0;k<3;k++)for(const p of F.players)if(!p.out)p.hand.push(F.deck.pop());
  F.disc.push(F.deck.pop());
+ const sf=F.players.find(p=>!p.out&&fvalue(p.hand).scat)?[]:laySafe();
  F.knocker=-1;F.first=true;F.firstSeat=nextAct(F.dealer);F.turn=F.firstSeat;F.drew=null;F.took=null;F.newc=[];F.takeN=3;F.turns=0;F.phase='turn';
  fq('ovF').hidden=true;
- fMsg(`Round ${F.round}. <b>${Y(F.dealer,'deal','deals')}</b>.${snk?' '+snk:''}`);
+ fMsg(`Round ${F.round}. <b>${Y(F.dealer,'deal','deals')}</b>.${snk?' '+snk:''}${sf.length?' '+safeMsg(sf):''}`);
+ if(sf.length)sfx('card');
  fRender();
- F.timer=setTimeout(()=>{const s=F.players.find(p=>!p.out&&fvalue(p.hand).scat);if(s)fScat(s.i);else fStartTurn();},900);
+ F.timer=setTimeout(()=>{const s=F.players.find(p=>!p.out&&fvalue(p.hand).scat);if(s)fScat(s.i);else if(actv().every(p=>p.safe)){F.phase='wait';fMsg('Everyone is safe. Showing hands…');fRender();F.timer=setTimeout(fReveal,1200);}else fStartTurn();},sf.length?2400:900);
 }
 function fStartTurn(){
  const p=F.players[F.turn];F.phase='turn';F.drew=null;F.took=null;F.newc=[];F.takeN=3;p.say='';
@@ -637,9 +680,12 @@ function fScat(i){
 function fEndTurn(){
  const p=F.players[F.turn];F.first=false;F.turns++;F.drew=null;
  if(fvalue(p.hand).scat)return fScat(p.i);
+ const sf=laySafe();
+ if(sf.length){F.phase='wait';fMsg(safeMsg(sf));sfx('card');fRender();return void(F.timer=setTimeout(fAdvance,1900));}
  fAdvance();
 }
 function fAdvance(){
+ if(actv().every(p=>p.safe)){F.phase='wait';fMsg('Everyone is safe. Showing hands…');fRender();return void(F.timer=setTimeout(fReveal,1200));}
  const nx=nextAct(F.turn);
  if(F.knocker>=0&&nx===F.knocker){F.phase='wait';fMsg('Everyone has had a turn. Showing hands…');fRender();return void(F.timer=setTimeout(fReveal,1200));}
  F.turn=nx;fStartTurn();
@@ -713,7 +759,7 @@ function simSettle(){
 function fSim(){
  let rounds=0;
  while(actv().length>1&&rounds<300){
-  rounds++;F.round++;F.dealer=nextAct(F.dealer);
+  rounds++;F.round++;for(const p of F.players)p.safe=false;F.dealer=nextIn(F.dealer);
   F.deck=shuf([...Array(52).keys()]);F.disc=[];
   for(const p of F.players)p.hand=[];
   for(let k=0;k<3;k++)for(const p of F.players)if(!p.out)p.hand.push(F.deck.pop());
@@ -739,7 +785,7 @@ function fRender(){
  if(!F)return;
  const prevS=F._seen||new Set(),nowS=new Set();let ni=0;
  const an=k=>{nowS.add(k);return prevS.has(k)?'':` anim" style="animation-delay:${(ni++)*70}ms`;};
- fq('fOpps').innerHTML=F.players.slice(1).map(p=>`<div class="fp${F.turn===p.i&&F.phase==='turn'&&!p.out?' act':''}${p.out?' out':''}"><div class="nm">${p.name}<span>${p.dimes} dime${p.dimes===1?'':'s'}</span></div><div class="coins">${dimeSVG(p.dimes,p.name+' has '+p.dimes+' dimes')}</div><div class="fan">${p.out?'':p.hand.map(()=>backHTML('mini')).join('')}</div><div class="bub${F.knocker===p.i?' k':''}">${p.out?'Out':(p.i===F.dealer?'Dealer · ':'')+(p.say||'')}</div></div>`).join('');
+ fq('fOpps').innerHTML=F.players.slice(1).map(p=>`<div class="fp${F.turn===p.i&&F.phase==='turn'&&!p.out?' act':''}${p.out?' out':''}"><div class="nm">${p.name}<span>${p.dimes} dime${p.dimes===1?'':'s'}</span></div><div class="coins">${dimeSVG(p.dimes,p.name+' has '+p.dimes+' dimes')}</div><div class="fan">${p.out?'':p.safe?p.hand.map(c=>`<div class="card mini up">${card52(c)}</div>`).join(''):p.hand.map(()=>backHTML('mini')).join('')}</div><div class="bub${F.knocker===p.i?' k':''}">${p.out?'Out':(p.i===F.dealer?'Dealer · ':'')+(p.say||'')}</div></div>`).join('');
  const me=F.players[0],mine=F.turn===0&&F.phase==='turn'&&!me.out&&!F.over;
  const draw=mine&&F.drew===null,disc=mine&&F.drew!==null,top=F.disc[F.disc.length-1];
  const dt=F.disc.slice(-3),shown=dt.length;
@@ -752,7 +798,7 @@ function fRender(){
  fq('fActions').innerHTML=a;
  const v=fvalue(me.hand);
  fq('fCoins').innerHTML=dimeSVG(me.dimes,'Your dimes');
- fq('fMe').textContent=me.out?'You are out':`You · ${me.dimes} dime${me.dimes===1?'':'s'}${me.hand.length===3?` · ${v.trips?'Three of a kind, 30½':v.v+' in '+S52[v.suit].en}`:''}${F.dealer===0?' · Dealer':''}${me.say&&F.knocker===0?' · Knocked':''}`;
+ fq('fMeT').textContent=me.out?'You are out':`You · ${me.dimes} dime${me.dimes===1?'':'s'}${me.hand.length===3?` · ${v.trips?'Three of a kind, 30½':v.v+' in '+S52[v.suit].en}`:''}${F.dealer===0?' · Dealer':''}${me.safe?' · Safe':''}${me.say&&F.knocker===0?' · Knocked':''}`;
  const srt=h=>h.slice().sort((x,y)=>s52(y)-s52(x)||r52(y)-r52(x));
  const nw=F.newc||[],mk1=(c,isNew)=>{const ok=disc&&!(F.took==='disc'&&c===F.drew);return `<div class="card${an('h'+c)}${disc?(ok?' ok':' no'):''}${isNew?' new':''}" data-c="${c}"${ok?` role="button" tabindex="0" aria-label="Discard ${cshort(c)}"`:''}>${card52(c)}</div>`;};
  const nws=srt(me.hand.filter(c=>nw.includes(c))),olds=srt(me.hand.filter(c=>!nw.includes(c)));
@@ -815,7 +861,7 @@ const FTUT=[
  <ul><li><b>First player</b> (right after the dealer): if you knock before drawing, nobody else gets to draw, and hands are shown straight away.</li><li><b>Anyone else, any time:</b> after you knock, everyone else gets <b>one more turn</b> to take cards and discard, and then hands are shown.</li></ul>
  <p class="note">The Knock button stays dim until your hand reaches 16. Knocking early on a medium hand is a gamble, but more players means a better chance someone is lower than you.</p>`},
  {t:'Dimes and three of a kind',h:()=>`<p>Everyone starts with <b>3 dimes</b>. When hands are shown, the <b>lowest hand pays one dime</b> into the pot. If hands tie for lowest, all of them pay.</p>
- <p><b>Three of a kind</b> counts as 30½ and <b>saves you</b>: you never pay with it.</p>
+ <p><b>Three of a kind</b> counts as 30½ and <b>saves you</b>: you never pay with it. When you get it, your cards are <b>laid face up automatically</b> and you say \u201cI\u2019m safe.\u201d You stop drawing for that round.</p>
  ${row52([12,25,51],52)}
  <p>But once only <b>three players are left</b>, nothing saves you.</p>
  <p><b>Skat:</b> a hand of exactly <b>31</b> (Ace plus two 10-value cards in one suit) ends the round at once. <b>Everyone else pays a dime</b>, unless they hold three of a kind.</p>
@@ -888,6 +934,7 @@ function swish(c,t0,dur,vol,f1,f2){
 function sfx(name){
  if(!FX.on)return;const c=ac();if(!c)return;const t=c.currentTime;
  try{switch(name){
+  case'glug':swish(c,t,.28,.16,3200,6500);for(let k=0;k<4;k++)tone(c,250-k*16,t+.4+k*.2,.13,'sine',.3,140-k*6);swish(c,t+1.0,.4,.09,5200,2400);break;
   case'card':swish(c,t,.17,.5,1100,4200);noise(c,t+.14,.025,.12,3200);break;
   case'deal':for(let i=0;i<3;i++){swish(c,t+i*.14,.16,.45,1000+i*150,4000+i*300);noise(c,t+i*.14+.13,.02,.1,3200);}break;
   case'dime':tone(c,1800,t,.22,'sine',.12);tone(c,2400,t+.08,.26,'sine',.08);break;
@@ -1145,10 +1192,27 @@ $('bRadio').addEventListener('click',()=>radioSet(!radioOn));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close();});
 })();
 
-/* Online play. One person hosts and shares a 4-letter code; the others join with it.
+/* Cola bottle: only the person at this screen can tap it. A few sips per round, a fresh bottle each round. */
+const SODA={max:6,left:6,round:0,busy:false,tt:null};
+function sodaPaint(){
+ const y=98-56*(SODA.left/SODA.max);
+ fq('sodaLiq').setAttribute('y',y);fq('sodaLiq').setAttribute('height',Math.max(0,98-y));
+ const fm=fq('sodaFoam');fm.setAttribute('y',y);fm.setAttribute('height',SODA.left?3:0);
+}
+function sodaSay(t){const e=fq('sodaTip');e.textContent=t;e.classList.add('on');clearTimeout(SODA.tt);SODA.tt=setTimeout(()=>e.classList.remove('on'),1600);}
+fq('fSoda').addEventListener('click',()=>{
+ const b=fq('fSoda');if(SODA.busy)return;
+ if(!SODA.left){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');sodaSay('Empty. New bottle next round.');return;}
+ SODA.busy=true;SODA.left--;b.classList.add('sip');sfx('glug');
+ setTimeout(sodaPaint,550);
+ setTimeout(()=>{b.classList.remove('sip');SODA.busy=false;sodaSay(SODA.left?'Ahh!':'That was the last sip.');},1500);
+});
+{const _fr=fRender;fRender=function(){const r=_fr.apply(this,arguments);if(F&&F.round!==SODA.round){SODA.round=F.round;SODA.left=SODA.max;sodaPaint();}return r;};}
+sodaPaint();
+
+/* Online play. One person hosts and shares a 4-number table code; the others join with it.
    The host's page runs the game. Each guest sees the table with themselves as seat 0. */
 const NET={seen:{},lastIn:0,mode:'',peer:null,conn:null,guests:[],total:4,code:'',myName:'',seatConn:{},seatName:[],started:false,pt:null,rt:null,view:'menu',err:'',lobby:null,retry:0};
-const NETLET='ABCDEFGHJKMNPQRSTUVWXYZ';
 function peerOpts(){
  return Object.assign({debug:0,config:{iceServers:[
   {urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
@@ -1160,8 +1224,8 @@ const cleanName=s=>String(s||'').replace(/[<>&"'`\u0001\u0002~]/g,'').replace(/\
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function netMsg(e){
  const t=e&&e.type;
- if(t==='peer-unavailable')return 'There is no room with that code. Check the letters and try again.';
- if(t==='unavailable-id')return 'That room code is taken. Try again.';
+ if(t==='peer-unavailable')return 'There is no table with that number. Check the 4 numbers and try again.';
+ if(t==='unavailable-id')return 'That table number is taken. Try again.';
  if(!window.Peer)return 'The online play library did not load. Check your internet connection and reload the page.';
  return 'Could not reach the connection service. Online play works from the web link, not inside Claude, and some school or work networks block it.';
 }
@@ -1172,24 +1236,24 @@ function netRender(){
  let h='',nav='';
  const nameVal=()=>{try{return localStorage.getItem('altName')||'';}catch(e){return '';}};
  if(v==='menu'){
-  h=`<h2>Play online with family</h2><p>One person hosts and shares a 4-letter code. Everyone else joins with that code. Computer players fill any empty seats.</p><p class="note">Everyone needs this same web link open on their own phone, tablet or computer.</p>`;
+  h=`<h2>Play online with family</h2><p>One person hosts a table and shares its 4-number code. Everyone else joins with that number. Computer players fill any empty seats.</p><p class="note">Everyone needs this same web link open on their own phone, tablet or computer.</p>`;
   nav=`<button data-n="close">Back</button><button data-n="join">Join a game</button><button class="pri" data-n="host">Host a game</button>`;
  }else if(v==='host'||v==='join'){
-  h=`<h2>${v==='host'?'Host a game':'Join a game'}</h2><label class="nl" for="netName">Your name</label><input class="ninp" id="netName" maxlength="14" autocomplete="off" autocapitalize="words" value="${esc(nameVal())}">${v==='join'?`<label class="nl" for="netCode">Room code from the host</label><input class="ninp ncode" id="netCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">`:''}<p class="note" id="netErr" style="color:#b3261e">${esc(NET.err)}</p>`;
-  nav=`<button data-n="menu">Back</button><button class="pri" data-n="${v==='host'?'create':'go'}">${v==='host'?'Create room':'Join'}</button>`;
+  h=`<h2>${v==='host'?'Host a game':'Join a game'}</h2><label class="nl" for="netName">Your name</label><input class="ninp" id="netName" maxlength="14" autocomplete="off" autocapitalize="words" value="${esc(nameVal())}">${v==='join'?`<label class="nl" for="netCode">Table number from the host</label><input class="ninp ncode" id="netCode" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false">`:''}<p class="note" id="netErr" style="color:#b3261e">${esc(NET.err)}</p>`;
+  nav=`<button data-n="menu">Back</button><button class="pri" data-n="${v==='host'?'create':'go'}">${v==='host'?'Create table':'Join'}</button>`;
  }else if(v==='connecting'){
   h=`<h2>${NET.mode==='host'?'Setting up…':'Joining…'}</h2><p>One moment.</p>`;nav=`<button data-n="cancel">Cancel</button>`;
  }else if(v==='hostlobby'){
   const names=[NET.myName,...NET.guests.map(g=>g.name)],hn=names.length,min=Math.max(4,hn);
   if(NET.total<min)NET.total=min;
-  h=`<h2>Your room</h2><p>Share this code. Others open this same web link, tap Play online, then Join a game.</p><div class="ncodebig" aria-label="Room code">${NET.code.split('').join(' ')}</div>
+  h=`<h2>Your table</h2><p>Share this number. Others open this same web link, tap Play online, then Join a game.</p><div class="ncodebig" aria-label="Table number">${NET.code.split('').join(' ')}</div>
   <p><b>At the table now (${hn}):</b></p><ul class="nlist">${names.map((x,i)=>`<li>${esc(x)}${i===0?' (host)':''}</li>`).join('')}</ul>
   <p>Seats at the table, including the computer players:</p><div class="picks" id="netTot">${[4,5,6,7,8].map(k=>`<button class="pk" data-tot="${k}" aria-pressed="${k===NET.total}"${k<hn?' disabled':''}>${k}</button>`).join('')}</div>
   <p class="note">${NET.total-hn} computer player${NET.total-hn===1?'':'s'} will fill the empty seats. Tiner is always at the table.</p><p class="note" id="netErr" style="color:#b3261e">${esc(NET.err)}</p>`;
-  nav=`<button data-n="cancel">Close room</button><button class="pri" data-n="start">Start game</button>`;
+  nav=`<button data-n="cancel">Close table</button><button class="pri" data-n="start">Start game</button>`;
  }else if(v==='guestlobby'){
   const L=NET.lobby||{names:[],total:4};
-  h=`<h2>You are in room ${esc(NET.code)}</h2><p><b>At the table now:</b></p><ul class="nlist">${L.names.map((x,i)=>`<li>${esc(x)}${i===0?' (host)':''}</li>`).join('')}</ul><p>Waiting for the host to start the game. ${L.total} seats, so ${L.total-L.names.length} computer player${L.total-L.names.length===1?'':'s'} will join.</p>`;
+  h=`<h2>You are at table ${esc(NET.code)}</h2><p><b>At the table now:</b></p><ul class="nlist">${L.names.map((x,i)=>`<li>${esc(x)}${i===0?' (host)':''}</li>`).join('')}</ul><p>Waiting for the host to start the game. ${L.total} seats, so ${L.total-L.names.length} computer player${L.total-L.names.length===1?'':'s'} will join.</p>`;
   nav=`<button data-n="cancel">Leave</button>`;
  }else if(v==='lost'){
   h=`<h2>Connection lost</h2><p>Trying to get you back to the table…</p><p class="note">${esc(NET.err)}</p>`;nav=`<button data-n="cancel">Give up</button>`;
@@ -1218,8 +1282,8 @@ fq('netNav').addEventListener('click',e=>{
   netReset();netShow('menu');
  }
  else if(a==='create'){const nm=cleanName(fq('netName').value);if(!nm){NET.err='Please type your name.';return netRender();}try{localStorage.setItem('altName',nm);}catch(x){}hostCreate(nm);}
- else if(a==='go'){const nm=cleanName(fq('netName').value),cd=fq('netCode').value.toUpperCase().replace(/[^A-Z]/g,'');
-  if(!nm||cd.length!==4){NET.err=!nm?'Please type your name.':'The room code has 4 letters.';return netRender();}
+ else if(a==='go'){const nm=cleanName(fq('netName').value),cd=fq('netCode').value.replace(/[^0-9]/g,'');
+  if(!nm||cd.length!==4){NET.err=!nm?'Please type your name.':'The table number has 4 digits.';return netRender();}
   try{localStorage.setItem('altName',nm);}catch(x){}guestJoin(cd,nm);}
  else if(a==='start')hostStart();
 });
@@ -1227,7 +1291,7 @@ fq('netBody').addEventListener('click',e=>{
  const b=e.target.closest('[data-tot]');if(!b||b.disabled)return;
  NET.total=+b.dataset.tot;lobbySend();netRender();
 });
-fq('netBody').addEventListener('input',e=>{if(e.target.id==='netCode')e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');});
+fq('netBody').addEventListener('input',e=>{if(e.target.id==='netCode')e.target.value=e.target.value.replace(/[^0-9]/g,'');});
 fq('stOnline').addEventListener('click',()=>{if(ONL.on){return;}NET.mode='';netReset();netShow('menu');});
 
 /* ---------- Host ---------- */
@@ -1236,7 +1300,7 @@ function hostCreate(name){
  NET.myName=name;NET.mode='host';NET.guests=[];netShow('connecting');
  let tries=0;
  const mk=()=>{
-  const code=Array.from({length:4},()=>NETLET[Math.random()*NETLET.length|0]).join('');
+  const code=String(Math.random()*10000|0).padStart(4,'0');
   let peer;
   try{peer=new Peer('altcards-'+code,peerOpts());}catch(e){return netShow('error',netMsg(e));}
   NET.peer=peer;
@@ -1337,7 +1401,7 @@ function snapFor(v){
  return {
   n,round:F.round,pot:F.pot,phase:F.phase,over:F.over,snacks:F.snacks,snackNote:rs(F.snackNote,v),
   dn:F.deck.length,disc:F.disc.slice(),
-  players:order.map((s,k)=>{const p=F.players[s];return {i:k,name:p.name,human:p.human,dimes:p.dimes,out:p.out,say:p.say,mine:p.mine||0,hand:s===v?p.hand.slice():p.hand.map(()=>-1)};}),
+  players:order.map((s,k)=>{const p=F.players[s];return {i:k,name:p.name,human:p.human,dimes:p.dimes,out:p.out,say:p.say,safe:!!p.safe,mine:p.mine||0,hand:(s===v||p.safe)?p.hand.slice():p.hand.map(()=>-1)};}),
   dealer:rot(F.dealer),turn:rot(F.turn),knocker:F.knocker<0?-1:rot(F.knocker),first:F.first,firstSeat:rot(F.firstSeat),turns:F.turns,
   took:F.took,drew:mine?F.drew:null,newc:mine?(F.newc||[]).slice():[],
   msg:rs(typeof MSG==='function'?MSG(v):MSG,v),
@@ -1389,7 +1453,7 @@ function guestDropped(){
  NET.conn=null;
  try{if(NET.peer)NET.peer.destroy();}catch(e){}
  NET.peer=null;
- if(!ONL.on){netShow('error','The host closed the room.');return;}
+ if(!ONL.on){netShow('error','The host closed the table.');return;}
  retryLater('');
 }
 function retryLater(msg){
